@@ -12,6 +12,10 @@ on:
     branches: [main]
     paths-ignore:
       - 'apps/sync/**'
+      - 'apps/admin/**'
+      - '.github/actions/db-access/**'
+      - '.github/check-paths.sh'
+      - '.github/workflows/db-types.yml'
       - 'docs/**'
       - '.claude/**'
       - '*.md'
@@ -26,7 +30,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  schema:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # 직전 push가 아니라 마지막 배포와 비교해야 이전에 보류된 변경도 검사된다.
+      - id: changes
+        shell: bash
+        run: |
+          git diff --quiet origin/deploy HEAD -- apps/sync/migrations apps/sync/alembic.ini || {
+            status=$?
+            if [[ "$status" != 1 ]]; then exit "$status"; fi
+            echo 'schema=true' >> "$GITHUB_OUTPUT"
+          }
+      - uses: ./.github/actions/db-access
+        if: steps.changes.outputs.schema == 'true'
+        with:
+          identity-id: ${{ vars.INFISICAL_IDENTITY_ID || secrets.INFISICAL_IDENTITY_ID }}
+          project-slug: ${{ vars.INFISICAL_PROJECT_SLUG || secrets.INFISICAL_PROJECT_SLUG }}
+          domain: ${{ vars.INFISICAL_DOMAIN || 'https://app.infisical.com' }}
+          env-slug: ${{ vars.INFISICAL_ENV_SLUG || 'prod' }}
+      - name: Verify production head before promotion
+        if: steps.changes.outputs.schema == 'true'
+        working-directory: apps/sync
+        run: uv run --frozen --extra migrations alembic current --check-heads
+
   promote:
+    needs: schema
     # 수동 실행 시 다른 브랜치를 골라 운영에 올리는 사고를 막는다
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

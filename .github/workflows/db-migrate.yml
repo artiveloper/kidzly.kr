@@ -20,12 +20,9 @@ concurrency:
   group: db-migrate-production
   cancel-in-progress: false
 
-env:
-  INFISICAL_DOMAIN: ${{ vars.INFISICAL_DOMAIN || 'https://app.infisical.com' }}
-  INFISICAL_ENV_SLUG: ${{ vars.INFISICAL_ENV_SLUG || 'prod' }}
-
 jobs:
   migrate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -38,40 +35,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: ./.github/actions/db-access
         with:
-          enable-cache: true
-          cache-dependency-glob: apps/sync/uv.lock
-
-      # Infisical 스텝보다 먼저 값 유무를 본다. 비어 있으면 액션이
-      # "Missing identity ID for OIDC auth"라는 원인을 알기 어려운 메시지로 죽는데,
-      # 실제 원인은 대개 Variables가 아니라 Secrets 탭에 넣은 것이다.
-      - name: Infisical 설정 확인
-        env:
-          IDENTITY_ID: ${{ vars.INFISICAL_IDENTITY_ID || secrets.INFISICAL_IDENTITY_ID }}
-          PROJECT_SLUG: ${{ vars.INFISICAL_PROJECT_SLUG || secrets.INFISICAL_PROJECT_SLUG }}
-        run: |
-          fail=0
-          [ -n "$IDENTITY_ID" ]  || { echo "::error::INFISICAL_IDENTITY_ID 가 비어 있습니다. Settings → Secrets and variables → Actions 의 Variables(또는 Secrets) 탭에 등록하세요."; fail=1; }
-          [ -n "$PROJECT_SLUG" ] || { echo "::error::INFISICAL_PROJECT_SLUG 가 비어 있습니다."; fail=1; }
-          exit $fail
-
-      - name: Infisical — DB 접속 정보
-        uses: Infisical/secrets-action@v1.0.16
-        with:
-          method: oidc
           identity-id: ${{ vars.INFISICAL_IDENTITY_ID || secrets.INFISICAL_IDENTITY_ID }}
           project-slug: ${{ vars.INFISICAL_PROJECT_SLUG || secrets.INFISICAL_PROJECT_SLUG }}
-          env-slug: ${{ env.INFISICAL_ENV_SLUG }}
-          domain: ${{ env.INFISICAL_DOMAIN }}
-          secret-path: /
+          domain: ${{ vars.INFISICAL_DOMAIN || 'https://app.infisical.com' }}
+          env-slug: ${{ vars.INFISICAL_ENV_SLUG || 'prod' }}
 
       # 적용 전후를 로그에 남긴다. 어느 리비전에서 어디로 갔는지가 사고 때 첫 단서다.
       - name: Show current revision
         run: uv run --frozen --extra migrations alembic current
 
       - name: Upgrade
-        run: uv run --frozen --extra migrations alembic upgrade "${{ inputs.revision }}"
+        env:
+          REVISION: ${{ inputs.revision || 'head' }}
+        run: uv run --frozen --extra migrations alembic upgrade -- "$REVISION"
 
       - name: Show resulting revision
         run: uv run --frozen --extra migrations alembic current
+
+      - name: Verify production head
+        if: inputs.revision == 'head' || inputs.revision == ''
+        run: uv run --frozen --extra migrations alembic current --check-heads

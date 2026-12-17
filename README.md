@@ -191,9 +191,9 @@ pnpm supabase:cli login
 1. [마이그레이션 절차](./apps/sync/README.md)에 따라 대상 프로젝트에 Alembic 리비전을 적용합니다. CLI는 이미 반영된 스키마만 읽습니다.
 2. `pnpm db:types`로 타입을 갱신하고 변경 내역을 확인합니다. 앱 별칭은 `types.ts`에서 관리합니다.
 3. `pnpm db:check`로 원격과 파일을 덮어쓰기 없이 비교합니다. CLI 업그레이드 시에도 생성 결과를 확인합니다.
-4. `pnpm --filter web exec velite build` 후 `pnpm db:typecheck`로 앱과 공통 타입을 검사합니다. PR에서도 이 두 단계만 실행하므로 원격 인증이 필요 없습니다.
+4. `pnpm --filter web exec velite build` 후 `pnpm db:typecheck`로 앱과 공통 타입을 검사합니다. PR에서는 변경 경로에 따라 필요한 프로젝트를 검사하며 운영 인증을 사용하지 않습니다.
 
-새 컬럼을 사용하는 웹 코드는 운영 마이그레이션이 끝난 뒤 배포합니다.
+변경 경로별 검사와 운영 반영 순서는 [DB 변경 및 배포 가이드](./docs/database-release.md)를 따릅니다.
 
 ## 개발 규칙
 

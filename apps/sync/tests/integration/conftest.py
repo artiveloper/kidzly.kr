@@ -30,6 +30,8 @@ def _docker_available() -> bool:
 @pytest.fixture(scope="session")
 def postgres_conninfo() -> str:
     if not _docker_available():
+        if os.getenv("REQUIRE_TEST_DB") == "1":
+            pytest.fail("Docker 사용 불가 — CI에서 PostgreSQL 통합 테스트를 실행할 수 없습니다")
         pytest.skip("Docker 사용 불가 — 통합 테스트 스킵")
 
     from alembic import command

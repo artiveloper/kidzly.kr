@@ -1,0 +1,46 @@
+name: DB access
+description: Alembic 실행에 필요한 uv와 Infisical OIDC 설정
+inputs:
+  identity-id:
+    description: Infisical identity-id
+    required: true
+  project-slug:
+    description: Infisical project-slug
+    required: true
+  domain:
+    description: Infisical domain
+    required: true
+  env-slug:
+    description: Infisical env-slug
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: true
+        cache-dependency-glob: apps/sync/uv.lock
+
+    # Infisical 스텝보다 먼저 값 유무를 본다. 비어 있으면 액션이
+    # "Missing identity ID for OIDC auth"라는 원인을 알기 어려운 메시지로 죽는데,
+    # 실제 원인은 대개 Variables가 아니라 Secrets 탭에 넣은 것이다.
+    - name: Infisical 설정 확인
+      env:
+        IDENTITY_ID: ${{ inputs.identity-id }}
+        PROJECT_SLUG: ${{ inputs.project-slug }}
+      shell: bash
+      run: |
+        fail=0
+        [ -n "$IDENTITY_ID" ]  || { echo "::error::INFISICAL_IDENTITY_ID 가 비어 있습니다. Settings → Secrets and variables → Actions 의 Variables(또는 Secrets) 탭에 등록하세요."; fail=1; }
+        [ -n "$PROJECT_SLUG" ] || { echo "::error::INFISICAL_PROJECT_SLUG 가 비어 있습니다."; fail=1; }
+        exit $fail
+
+    - name: Infisical — DB 접속 정보
+      uses: Infisical/secrets-action@v1.0.16
+      with:
+        method: oidc
+        identity-id: ${{ inputs.identity-id }}
+        project-slug: ${{ inputs.project-slug }}
+        env-slug: ${{ inputs.env-slug }}
+        domain: ${{ inputs.domain }}
+        secret-path: /

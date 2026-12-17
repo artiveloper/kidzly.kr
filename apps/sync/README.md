@@ -108,16 +108,9 @@ kidzly-sync <job> [--force] [--year-month YYYY-MM]
 ### 변경 절차
 
 1. `migrations/versions/`에 Alembic 리비전 생성 (`uv run --extra migrations alembic revision -m "설명"`), `upgrade()`에 `op.execute()`로 생 SQL을 넣는다.
-2. 로컬 검증 — 빈 DB에 `alembic upgrade head`가 처음부터 통과하는지 본다.
-
-   ```bash
-   docker run -d --name kidzly-mig-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=kidzly postgres:16-alpine
-   DB_URL="postgresql://postgres:test@localhost:5432/kidzly" uv run --extra migrations alembic upgrade head
-   docker rm -f kidzly-mig-test
-   ```
-
-3. 커밋 → **운영 반영**. `db-migrate.yml` 워크플로를 `workflow_dispatch`로 수동 실행한다 (`alembic upgrade head`, `cancel-in-progress: false`).
-4. 대상 Supabase 프로젝트에 마이그레이션을 적용한 후 저장소 루트에서 `pnpm db:types`로 타입을 갱신하고 `pnpm db:typecheck`로 검사한다. **마이그레이션이 운영에 적용된 뒤에 웹을 배포한다** — 마이그레이션은 수동 워크플로라 웹 배포보다 먼저 돈다는 보장이 아직 없다.
+2. `uv run --frozen --extra migrations pytest -m integration`으로 빈 PostgreSQL에서 전체 리비전과 저장소 동작을 확인한다. Docker가 없는 로컬에서는 생략할 수 있으며 Sync PR의 CI에서 실행한다.
+3. [운영 배포 절차](../../docs/database-release.md)에 따라 호환되는 변경부터 main에 병합하고 **DB Migrate**를 수동 실행한다.
+4. 운영 반영 후 루트에서 `pnpm db:types`, `pnpm db:check`를 실행하고 소비 코드와 타입을 검증한다. 운영 리비전이 head에 도달할 때까지 예약 배치와 변경된 스키마를 포함하는 웹 배포가 보류된다.
 
 ### 좌표 주의
 
@@ -197,14 +190,14 @@ uv run kidzly-sync playground
 uv run kidzly-sync sigungu-code --force
 
 # 테스트
-uv run pytest
-uv run pytest -m integration   # Testcontainers 필요
+uv run --frozen pytest -m "not integration"
+uv run --frozen --extra migrations pytest -m integration   # Testcontainers 필요
 
 # 마이그레이션
 uv run --extra migrations alembic upgrade head
 ```
 
-운영에서는 GitHub Actions가 각 잡을 스케줄에 따라 `uv run --frozen kidzly-sync <job>`으로 실행한다 (저장소 루트 `.github/workflows/sync-*-python.yml`, 잡 작업 디렉터리 `apps/sync`). 시크릿은 Infisical에서 OIDC로 주입한다.
+운영에서는 GitHub Actions가 각 잡을 스케줄에 따라 `uv run --frozen --extra migrations kidzly-sync <job>`으로 실행한다 (저장소 루트 `.github/workflows/sync-*-python.yml`, 잡 작업 디렉터리 `apps/sync`). 시크릿은 Infisical에서 OIDC로 주입한다.
 
 ---
 

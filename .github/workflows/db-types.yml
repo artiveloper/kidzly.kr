@@ -1,4 +1,4 @@
-name: Database types
+name: Project checks
 
 on:
   pull_request:
@@ -8,7 +8,33 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.paths.outputs.web }}
+      admin: ${{ steps.paths.outputs.admin }}
+      sync: ${{ steps.paths.outputs.sync }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            printf 'web=true\nadmin=true\nsync=true\n' >> "$GITHUB_OUTPUT"
+          else
+            git diff --no-renames --name-only -z "$BASE...$HEAD" |
+              bash .github/check-paths.sh >> "$GITHUB_OUTPUT"
+          fi
+
+  types:
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.admin == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,5 +44,30 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web exec velite build
-      - run: pnpm db:typecheck
+      - run: pnpm --filter @workspace/supabase run typecheck
+      - if: needs.changes.outputs.web == 'true'
+        run: |
+          pnpm --filter web exec velite build
+          pnpm --filter web run typecheck
+      - if: needs.changes.outputs.admin == 'true'
+        run: pnpm --filter admin run typecheck
+
+  sync:
+    needs: changes
+    if: needs.changes.outputs.sync == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/sync/uv.lock
+      - run: uv sync --frozen --extra migrations
+      - run: uv run --no-sync ruff check kidzly_sync migrations tests
+      - run: uv run --no-sync pytest -q -m 'not integration'
+      - run: uv run --no-sync pytest -q -m integration
+        env:
+          REQUIRE_TEST_DB: "1"
