@@ -13,14 +13,13 @@ on:
     paths-ignore:
       - 'apps/sync/**'
       - 'apps/admin/**'
-      - '.github/actions/db-access/**'
-      - '.github/check-paths.sh'
-      - '.github/workflows/db-types.yml'
+      - '.github/**'
       - 'docs/**'
       - '.claude/**'
       - '*.md'
-      - '.github/workflows/sync-*.yml'
-      - '.github/workflows/db-migrate.yml'
+      - '.gitignore'
+      - 'scripts/db-types.mjs'
+      - 'scripts/supabase-cli.mjs'
   # 걸러진 변경이라도 지금 배포해야 할 때 손으로 돌린다
   workflow_dispatch:
 

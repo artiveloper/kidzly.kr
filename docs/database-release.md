@@ -34,6 +34,12 @@ uv run --frozen --extra migrations pytest -m integration
 4. **Web과 Admin을 반영한다.** 조회 필드, 파서, 뷰, RPC, null 처리를 확인하고 타입 검사를 통과한 변경을 병합한다. Web은 Promote to Deploy가 main을 deploy로 승격하면 Hostinger가 배포한다. Admin 단독 변경은 Web 배포를 트리거하지 않는다. Admin의 실제 배포는 별도 관리한다.
 5. **이전 컬럼은 나중에 제거한다.** 이름 변경은 새 컬럼 추가, 병행 쓰기, 데이터 보충, 읽기 전환, 이전 쓰기 중단 순으로 진행한다. 구버전 앱과 배치가 이전 컬럼을 사용하지 않는 것을 확인한 후 별도 리비전으로 제거한다.
 
+## Hostinger 자동 배포 범위
+
+`main`에 푸시한 변경이 모두 [배포 제외 목록](../.github/workflows/promote-deploy.yml)에 속하면 `deploy` 브랜치를 갱신하지 않는다. Sync, Admin, `.github`, `docs`, `.claude`, 루트 Markdown과 `.gitignore`, `scripts/db-types.mjs`, `scripts/supabase-cli.mjs`가 해당한다.
+
+웹 코드, 공통 패키지, 루트 `package.json`이나 잠금 파일 등 목록 밖의 변경이 하나라도 섞이면 승격을 시도한다. PR 검사와 수동 승격은 이 필터의 영향을 받지 않는다.
+
 ## 중단과 복구
 
 - 각 배치는 시작 전에 `alembic current --check-heads`를 실행한다. Web 승격은 마지막 deploy와 대상 커밋 사이에 마이그레이션 또는 Alembic 설정 변경이 있을 때만 같은 검사를 수행한다. 이 검사는 리비전 일치 여부를 확인하며 데이터 보충 완료나 수동 DDL 변경까지 판별하지 않는다.
