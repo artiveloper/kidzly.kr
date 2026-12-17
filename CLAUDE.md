@@ -136,7 +136,7 @@ apps/web/domain/{name}/
 - 스키마 변경 전 Sync 쓰기 경로, Web·Admin 조회와 파서, 뷰와 RPC 사용처를 함께 확인한다. [DB 변경 및 배포 가이드](./docs/database-release.md)에 따라 기존 코드와 호환되는 리비전을 먼저 배포한다.
 - 운영 반영 후 루트에서 `pnpm db:types`와 `pnpm db:check`를 실행한다. `database.types.ts`는 직접 수정하지 않는다. 앱 별칭은 `packages/supabase/src/types.ts`에 두고 `pnpm db:typecheck`로 검사한다.
 
-- 스키마는 `apps/sync`의 Alembic 리비전(`apps/sync/migrations/versions/`)이 소유 — 웹 앱·`packages/`에서 테이블·인덱스·뷰를 만들거나 바꾸지 않는다. Supabase SQL 에디터 직접 실행 금지. 배치 작업 규칙은 `apps/sync/CLAUDE.md`
+- 스키마는 루트 [database](./database/README.md)의 Alembic 리비전(`database/migrations/versions/`)으로 관리 — 웹 앱·`packages/`에서 테이블·인덱스·뷰를 만들거나 바꾸지 않는다. Supabase SQL 에디터 직접 실행 금지. 배치 작업 규칙은 `apps/sync/CLAUDE.md`
 - 클라이언트는 `@workspace/supabase/client`(`createBrowserClient`) / `@workspace/supabase/server`(`createServerClient`, 준정적 조회는 `createCachedServerClient`) 사용
 - 웹은 로그인이 없어 `@supabase/ssr`를 쓰지 않는다 — `supabase-js` 직접, 브라우저·서버 모두 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(공개 읽기 전용). `@supabase/ssr` 세션 인증은 `apps/admin`만 쓴다
 - non-null assertion(`!`) 금지 — 명시적 null 체크 후 에러 throw

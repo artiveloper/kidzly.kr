@@ -4,7 +4,7 @@ set -eu
 web=false admin=false sync=false
 while IFS= read -r -d '' path; do
   case "$path" in
-    apps/sync/migrations/*|apps/sync/alembic.ini|.github/workflows/db-*.yml|.github/check-paths.sh|.github/actions/db-access/*|.github/workflows/promote-deploy.yml)
+    database/migrations/*|database/alembic.ini|.github/workflows/db-*.yml|.github/check-paths.sh|.github/actions/db-access/*|.github/workflows/promote-deploy.yml)
       web=true admin=true sync=true ;;
     docs/*|.claude/*|*.md) ;;
     apps/sync/*|.github/workflows/sync-*.yml) sync=true ;;

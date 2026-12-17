@@ -66,7 +66,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: apps/sync/uv.lock
       - run: uv sync --frozen --extra migrations
-      - run: uv run --no-sync ruff check kidzly_sync migrations tests
+      - run: uv run --no-sync ruff check --config pyproject.toml kidzly_sync ../../database/migrations tests
       - run: uv run --no-sync pytest -q -m 'not integration'
       - run: uv run --no-sync pytest -q -m integration
         env:

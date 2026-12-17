@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'apps/sync/**'
+      - 'database/**'
       - 'apps/admin/**'
       - '.github/**'
       - 'docs/**'
@@ -44,7 +45,7 @@ jobs:
       - id: changes
         shell: bash
         run: |
-          git diff --quiet origin/deploy HEAD -- apps/sync/migrations apps/sync/alembic.ini || {
+          git diff --quiet origin/deploy HEAD -- database/migrations database/alembic.ini || {
             status=$?
             if [[ "$status" != 1 ]]; then exit "$status"; fi
             echo 'schema=true' >> "$GITHUB_OUTPUT"
@@ -59,7 +60,7 @@ jobs:
       - name: Verify production head before promotion
         if: steps.changes.outputs.schema == 'true'
         working-directory: apps/sync
-        run: uv run --frozen --extra migrations alembic current --check-heads
+        run: uv run --frozen --extra migrations alembic -c ../../database/alembic.ini current --check-heads
 
   promote:
     needs: schema

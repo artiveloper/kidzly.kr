@@ -24,3 +24,6 @@ __pycache__/
 .ruff_cache/
 # 시크릿은 Infisical 이 단일 출처다. 로컬에 .env 를 두지 않는다
 .env
+
+# API 명세 원본에는 예제 인증 키가 포함될 수 있다.
+/docs/local/

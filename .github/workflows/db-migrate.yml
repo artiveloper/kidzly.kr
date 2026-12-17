@@ -44,16 +44,16 @@ jobs:
 
       # 적용 전후를 로그에 남긴다. 어느 리비전에서 어디로 갔는지가 사고 때 첫 단서다.
       - name: Show current revision
-        run: uv run --frozen --extra migrations alembic current
+        run: uv run --frozen --extra migrations alembic -c ../../database/alembic.ini current
 
       - name: Upgrade
         env:
           REVISION: ${{ inputs.revision || 'head' }}
-        run: uv run --frozen --extra migrations alembic upgrade -- "$REVISION"
+        run: uv run --frozen --extra migrations alembic -c ../../database/alembic.ini upgrade -- "$REVISION"
 
       - name: Show resulting revision
-        run: uv run --frozen --extra migrations alembic current
+        run: uv run --frozen --extra migrations alembic -c ../../database/alembic.ini current
 
       - name: Verify production head
         if: inputs.revision == 'head' || inputs.revision == ''
-        run: uv run --frozen --extra migrations alembic current --check-heads
+        run: uv run --frozen --extra migrations alembic -c ../../database/alembic.ini current --check-heads

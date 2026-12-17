@@ -88,7 +88,7 @@
 - **드라이버**: psycopg3, ORM 없음
 - **쿼리**: `INSERT ... ON CONFLICT DO UPDATE` 네이티브 upsert — ORM의 SELECT-then-write 왕복을 피한다
 - [DB 변경 및 배포 가이드](../../docs/database-release.md)를 따른다. 배치 실행 전 운영 리비전을 검사하며 불일치 시 DB Migrate를 수동 실행한다.
-- **마이그레이션**: Alembic (`migrations/versions/`) — 스키마 변경은 반드시 마이그레이션 파일로 관리. Flyway 시절 파일(`docs/legacy/migration/V*.sql`)은 운영 히스토리 기록으로만 보존, 더 이상 실행되지 않는다
+- **마이그레이션**: Alembic ([루트 database](../../database/README.md)) — 스키마 변경은 반드시 마이그레이션 파일로 관리. Flyway 시절 파일(`docs/legacy/migration/V*.sql`)은 운영 히스토리 기록으로만 보존, 더 이상 실행되지 않는다
 - **연결**: 요청마다 `psycopg.connect()` 1개를 열어 배치 종료 시 `ExitStack`으로 정리 (풀 없음 — one-shot 배치라 불필요)
 
 ### 에러 핸들링
@@ -127,7 +127,6 @@ kidzly_sync/
   domain/              — Entity, Result, DomainError, Repository 인터페이스(Protocol)
   application/         — Orchestrator, Port(인터페이스), usecase/
   infrastructure/      — api/, ai/, notification/, persistence/ 구현체
-migrations/versions/    — Alembic 리비전
 tests/unit/, tests/integration/
 ```
 

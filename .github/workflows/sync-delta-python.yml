@@ -43,7 +43,7 @@ jobs:
           env-slug: ${{ vars.INFISICAL_ENV_SLUG || 'prod' }}
 
       - name: Verify production head
-        run: uv run --frozen --extra migrations alembic current --check-heads
+        run: uv run --frozen --extra migrations alembic -c ../../database/alembic.ini current --check-heads
 
       - name: Run delta sync
         env:

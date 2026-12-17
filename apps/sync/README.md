@@ -7,6 +7,10 @@
 
 ---
 
+## 보육정보 OpenAPI 명세
+
+기존 Sync에서 사용한 명세는 `cpmsapi020` 시군구 목록 조회(v1.0)와 `cpmsapi030` 어린이집 상세 조회(v1.7)입니다. 원본 Word 문서는 예제 URL에 인증 키가 포함될 수 있어 로컬 `apps/sync/docs/local/`에 두고 Git에서 제외합니다. 요청 경로와 응답 매핑은 [수집 클라이언트](./kidzly_sync/infrastructure/api/childcare_client.py)를 참고하세요.
+
 ## 배경 & 목적
 
 공공데이터포털(childcare.go.kr)이 제공하는 어린이집 정보 API는 XML 형식으로 응답하며, 전국 시군구 단위로 개별 호출이 필요합니다. 단순 조회 서비스가 매번 외부 API를 직접 호출하면 응답 지연과 API 키 소진 문제가 발생하기 때문에, 별도 동기화 배치를 두어 최신 데이터를 자체 DB에 유지하는 방식을 채택했습니다.
@@ -92,25 +96,7 @@ kidzly-sync <job> [--force] [--year-month YYYY-MM]
 
 ## 데이터베이스 스키마
 
-**`apps/sync`가 kidzly DB 스키마의 단일 소유자다.** 같은 모노레포의 웹 앱(`apps/web`·`apps/admin`)은 읽기만 하며 스키마를 바꾸지 않는다.
-
-웹이 쓰는 객체(`content_stats`, 조회 인덱스, 필터 옵션 뷰)도 여기서 관리한다.
-
-| 소비자 | 대상 |
-|--------|------|
-| kidzly-sync | `daycares`, `sigungus`, `sync_histories`, `playgrounds`, `sigungu_codes` |
-| kidzly.kr | `content_stats`, `daycares` 조회 인덱스, `daycare_type_names`·`daycare_service_types` 뷰 |
-
-마이그레이션 도구는 **Alembic**이다 (`migrations/versions/`). 과거 Flyway 시절 마이그레이션(`docs/legacy/migration/V1~V20__*.sql`)은 더 이상 실행되지 않지만 운영 히스토리 기록으로 보존한다. 베이스라인 리비전 `0001`이 당시 운영 `schema.sql`(pg_dump)을 통째로 실행해 그 이력을 한 번에 편입했다.
-
-`migrations/baseline/0001_schema.sql`은 **리비전 `0001` 전용 스냅샷**(2026-09-16 운영 pg_dump)이며 현재 스키마가 아니다. 수정하거나 재생성하지 않는다 — 이후 리비전의 변경이 들어가면 빈 DB에서 그 리비전이 "이미 있는 컬럼"으로 실패한다. 현재 스키마가 필요하면 빈 DB에 `alembic upgrade head` 후 `pg_dump --schema-only`로 그때그때 뽑는다.
-
-### 변경 절차
-
-1. `migrations/versions/`에 Alembic 리비전 생성 (`uv run --extra migrations alembic revision -m "설명"`), `upgrade()`에 `op.execute()`로 생 SQL을 넣는다.
-2. `uv run --frozen --extra migrations pytest -m integration`으로 빈 PostgreSQL에서 전체 리비전과 저장소 동작을 확인한다. Docker가 없는 로컬에서는 생략할 수 있으며 Sync PR의 CI에서 실행한다.
-3. [운영 배포 절차](../../docs/database-release.md)에 따라 호환되는 변경부터 main에 병합하고 **DB Migrate**를 수동 실행한다.
-4. 운영 반영 후 루트에서 `pnpm db:types`, `pnpm db:check`를 실행하고 소비 코드와 타입을 검증한다. 운영 리비전이 head에 도달할 때까지 예약 배치와 변경된 스키마를 포함하는 웹 배포가 보류된다.
+공통 스키마와 Alembic 리비전은 [루트 database](../../database/README.md)에서 관리한다. Sync는 배치 실행 전에 운영 리비전을 확인한다. [운영 배포 절차](../../docs/database-release.md)를 참고한다.
 
 ### 좌표 주의
 
@@ -193,8 +179,8 @@ uv run kidzly-sync sigungu-code --force
 uv run --frozen pytest -m "not integration"
 uv run --frozen --extra migrations pytest -m integration   # Testcontainers 필요
 
-# 마이그레이션
-uv run --extra migrations alembic upgrade head
+# 마이그레이션 이력 조회
+uv run --frozen --extra migrations alembic -c ../../database/alembic.ini history
 ```
 
 운영에서는 GitHub Actions가 각 잡을 스케줄에 따라 `uv run --frozen --extra migrations kidzly-sync <job>`으로 실행한다 (저장소 루트 `.github/workflows/sync-*-python.yml`, 잡 작업 디렉터리 `apps/sync`). 시크릿은 Infisical에서 OIDC로 주입한다.

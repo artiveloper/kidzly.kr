@@ -26,7 +26,7 @@
 | Content | Velite (MDX) |
 | Monorepo | Turborepo + pnpm |
 | Deploy | Hostinger (Node.js, `output: standalone`) |
-| Data Sync | Python 3.12 + uv 배치 (`apps/sync`, GitHub Actions cron) |
+| Data Sync | Python 3.13 + uv 배치 (`apps/sync`, GitHub Actions cron) |
 
 ## 아키텍처
 
@@ -148,7 +148,9 @@ kidzly.kr/
 │   │   ├── lib/           # 유틸리티 (React Query 설정, 날짜 포맷, 구조화 데이터 등)
 │   │   ├── types/         # 전역 타입 선언
 │   │   └── velite.config.ts
+│   ├── sync/              # 공공 API 동기화 배치
 │   └── admin/             # 운영 관리자 앱 (포트 3001, Supabase Auth 로그인)
+├── database/              # 공통 DB 스키마와 Alembic 리비전
 ├── packages/
 │   ├── ui/                # 공유 UI 컴포넌트 (shadcn/ui 기반)
 │   ├── supabase/          # Supabase 클라이언트·타입 (@workspace/supabase)
@@ -165,8 +167,7 @@ Supabase(PostgreSQL)를 사용합니다. 서비스 앱은 로그인이 없고 �
 RPC(`increment_view_count`, `toggle_like`)로 증분합니다. 관리자 앱만 Supabase Auth로
 로그인하며, 여기서도 어린이집 데이터는 조회만 합니다.
 
-**스키마는 `apps/sync`(공공 API 동기화 배치)가 단독으로 관리합니다.** 테이블·인덱스·뷰 전부
-`apps/sync/migrations/versions/`의 Alembic 리비전이 소유합니다.
+**공통 DB 스키마는 [database](./database/README.md)에서 관리합니다.** 테이블·인덱스·뷰 변경은 Alembic 리비전으로 작성합니다.
 웹이 쓰는 조회 인덱스와 필터 옵션 뷰도 마찬가지입니다. Supabase SQL 에디터에서 직접 만들지 마세요 —
 이력에 남지 않아 재현이 불가능해집니다.
 
@@ -174,7 +175,7 @@ RPC(`increment_view_count`, `toggle_like`)로 증분합니다. 관리자 앱만 
 
 | | 위치 |
 |---|---|
-| 스키마 정의(원본) | `apps/sync/migrations/versions/` (Alembic) |
+| 스키마 정의(원본) | `database/migrations/versions/` (Alembic) |
 | Supabase public 스키마와 RPC | `packages/supabase/src/database.types.ts` |
 | 앱 타입 별칭 | `packages/supabase/src/types.ts` |
 
@@ -188,7 +189,7 @@ pnpm supabase:cli login
 자동화 환경은 로그인 대신 `SUPABASE_ACCESS_TOKEN`을 설정합니다.
 프로젝트 ref는 `SUPABASE_PROJECT_ID`로 지정합니다. 생략하면 `NEXT_PUBLIC_SUPABASE_URL`을 환경변수, `apps/web/.env.local`, `apps/web/.env` 순으로 찾습니다.
 
-1. [마이그레이션 절차](./apps/sync/README.md)에 따라 대상 프로젝트에 Alembic 리비전을 적용합니다. CLI는 이미 반영된 스키마만 읽습니다.
+1. [마이그레이션 절차](./database/README.md)에 따라 대상 프로젝트에 Alembic 리비전을 적용합니다. CLI는 이미 반영된 스키마만 읽습니다.
 2. `pnpm db:types`로 타입을 갱신하고 변경 내역을 확인합니다. 앱 별칭은 `types.ts`에서 관리합니다.
 3. `pnpm db:check`로 원격과 파일을 덮어쓰기 없이 비교합니다. CLI 업그레이드 시에도 생성 결과를 확인합니다.
 4. `pnpm --filter web exec velite build` 후 `pnpm db:typecheck`로 앱과 공통 타입을 검사합니다. PR에서는 변경 경로에 따라 필요한 프로젝트를 검사하며 운영 인증을 사용하지 않습니다.

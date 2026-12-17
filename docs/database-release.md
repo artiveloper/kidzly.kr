@@ -1,6 +1,6 @@
 # DB 변경 및 배포 가이드
 
-스키마는 `apps/sync/migrations/versions`의 Alembic 리비전으로 변경한다. 운영 DB 변경은 **DB Migrate**에서만 수동으로 실행한다. 예약 배치와 웹 배포는 리비전을 조회하며 직접 마이그레이션을 실행하지 않는다.
+스키마는 `database/migrations/versions`의 Alembic 리비전으로 변경한다. 운영 DB 변경은 **DB Migrate**에서만 수동으로 실행한다. 예약 배치와 웹 배포는 리비전을 조회하며 직접 마이그레이션을 실행하지 않는다.
 
 ## 변경 경로별 검사
 
@@ -36,7 +36,7 @@ uv run --frozen --extra migrations pytest -m integration
 
 ## Hostinger 자동 배포 범위
 
-`main`에 푸시한 변경이 모두 [배포 제외 목록](../.github/workflows/promote-deploy.yml)에 속하면 `deploy` 브랜치를 갱신하지 않는다. Sync, Admin, `.github`, `docs`, `.claude`, 루트 Markdown과 `.gitignore`, `scripts/db-types.mjs`, `scripts/supabase-cli.mjs`가 해당한다.
+`main`에 푸시한 변경이 모두 [배포 제외 목록](../.github/workflows/promote-deploy.yml)에 속하면 `deploy` 브랜치를 갱신하지 않는다. Sync, Admin, `database`, `.github`, `docs`, `.claude`, 루트 Markdown과 `.gitignore`, `scripts/db-types.mjs`, `scripts/supabase-cli.mjs`가 해당한다.
 
 웹 코드, 공통 패키지, 루트 `package.json`이나 잠금 파일 등 목록 밖의 변경이 하나라도 섞이면 승격을 시도한다. PR 검사와 수동 승격은 이 필터의 영향을 받지 않는다.
 

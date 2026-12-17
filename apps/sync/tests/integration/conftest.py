@@ -14,7 +14,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+DATABASE_DIR = Path(__file__).resolve().parents[4] / "database"
 
 
 def _docker_available() -> bool:
@@ -49,8 +49,7 @@ def postgres_conninfo() -> str:
         os.environ["DB_USERNAME"] = container.username
         os.environ["DB_PASSWORD"] = container.password
         try:
-            config = Config(str(REPO_ROOT / "alembic.ini"))
-            config.set_main_option("script_location", str(REPO_ROOT / "migrations"))
+            config = Config(str(DATABASE_DIR / "alembic.ini"))
             command.upgrade(config, "head")
             yield conninfo
         finally:
