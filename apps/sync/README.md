@@ -9,7 +9,10 @@
 
 ## 보육정보 OpenAPI 명세
 
-기존 Sync에서 사용한 명세는 `cpmsapi020` 시군구 목록 조회(v1.0)와 `cpmsapi030` 어린이집 상세 조회(v1.7)입니다. 원본 Word 문서는 예제 URL에 인증 키가 포함될 수 있어 로컬 `apps/sync/docs/local/`에 두고 Git에서 제외합니다. 요청 경로와 응답 매핑은 [수집 클라이언트](./kidzly_sync/infrastructure/api/childcare_client.py)를 참고하세요.
+- [cpmsapi020 시군구 목록 조회 v1.0](./docs/OpenAPI서비스명세서_020_v1.0.doc)
+- [cpmsapi030 어린이집 상세 조회 v1.7](./docs/OpenAPI서비스명세서_030_v1.7.doc)
+
+명세서 URL의 키는 예시입니다. 요청 경로와 응답 매핑은 [수집 클라이언트](./kidzly_sync/infrastructure/api/childcare_client.py)를 참고하세요.
 
 ## 배경 & 목적
 
