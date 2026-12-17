@@ -50,3 +50,6 @@ _workspace_*/
 
 # DB 접속 정보 (평문 — 커밋 금지)
 database.txt
+
+# Supabase CLI local project metadata
+/supabase/.temp/

@@ -153,6 +153,9 @@ export function toDaycareRegionListItem(row: DaycareRegionRow): DaycareRegionLis
 }
 
 export function toDaycareDetail(row: DaycareRow): DaycareDetail {
+    const analysis = row.ai_analysis;
+    const summary = analysis && typeof analysis === 'object' && !Array.isArray(analysis) ? analysis.summary : null;
+
     return {
         id: row.daycare_code,
         name: row.name,
@@ -232,7 +235,7 @@ export function toDaycareDetail(row: DaycareRow): DaycareDetail {
             y4to6: row.staff_tenure_4y_to_6y ?? null,
             over6y: row.staff_tenure_over_6y ?? null,
         } : null,
-        aiAnalysisSummary: row.ai_analysis?.summary ?? null,
+        aiAnalysisSummary: typeof summary === 'string' ? summary : null,
         operatorNote: row.operator_note?.trim() || null,
     };
 }

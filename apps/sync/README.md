@@ -117,7 +117,7 @@ kidzly-sync <job> [--force] [--year-month YYYY-MM]
    ```
 
 3. 커밋 → **운영 반영**. `db-migrate.yml` 워크플로를 `workflow_dispatch`로 수동 실행한다 (`alembic upgrade head`, `cancel-in-progress: false`).
-4. 웹이 읽는 컬럼이 바뀌었으면 같은 PR에서 `packages/supabase/src/types.ts`를 갱신한다. **마이그레이션이 운영에 적용된 뒤에 웹을 배포한다** — 마이그레이션은 수동 워크플로라 웹 배포보다 먼저 돈다는 보장이 아직 없다.
+4. 대상 Supabase 프로젝트에 마이그레이션을 적용한 후 저장소 루트에서 `pnpm db:types`로 타입을 갱신하고 `pnpm db:typecheck`로 검사한다. **마이그레이션이 운영에 적용된 뒤에 웹을 배포한다** — 마이그레이션은 수동 워크플로라 웹 배포보다 먼저 돈다는 보장이 아직 없다.
 
 ### 좌표 주의
 

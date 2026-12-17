@@ -3,6 +3,10 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "supabase:cli": "node scripts/supabase-cli.mjs 3.7.0",
+    "db:types": "node scripts/db-types.mjs",
+    "db:check": "node scripts/db-types.mjs --check",
+    "db:typecheck": "pnpm --filter @workspace/supabase --filter web --filter admin run typecheck",
     "build": "turbo build",
     "dev": "turbo dev",
     "lint": "turbo lint",

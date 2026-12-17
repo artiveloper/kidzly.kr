@@ -5,7 +5,7 @@ import { toDaycareListItem, toDaycareDetail, toDaycareRankingItem, toDaycareRece
 import type { DaycareRankingRow, DaycareNearbyRow, DaycareRegionRow } from '../parser/daycare.parser';
 import type { DaycareListItem, DaycareDetail, DaycareRankingItem, DaycareRecentItem, DaycareCapacityItem, DaycareNearbyItem, DaycareRegionListResult, MapBounds } from '../types';
 import { DEFAULT_REGION_LIST_LIMIT } from '../types';
-import type { DaycareRow, SigunguRow, DaycareTypeNameRow, DaycareServiceTypeRow, DaycareIdRow } from '@workspace/supabase/types';
+import type { DaycareRow, SigunguRow, DaycareIdRow } from '@workspace/supabase/types';
 
 function createSupabaseClient() {
     return isServer ? createServerClient() : createBrowserClient();
@@ -255,7 +255,7 @@ export async function fetchDaycareTypeNames(): Promise<string[]> {
         return [];
     }
 
-    return (result.data as DaycareTypeNameRow[]).map((r) => r.type_name);
+    return result.data.map((r) => r.type_name).filter((value) => value !== null);
 }
 
 export async function fetchDaycareServiceTypes(): Promise<string[]> {
@@ -268,7 +268,7 @@ export async function fetchDaycareServiceTypes(): Promise<string[]> {
         return [];
     }
 
-    return (result.data as DaycareServiceTypeRow[]).map((r) => r.service_name);
+    return result.data.map((r) => r.service_name).filter((value) => value !== null);
 }
 
 // sido_name은 sitemap이 /rankings/[sido]의 lastmod(시도별 data_standard_date 최대값)를
