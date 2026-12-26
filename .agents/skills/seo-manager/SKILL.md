@@ -1,146 +1,26 @@
 ---
 name: seo-manager
-description: kidzly-web을 구글·네이버·다음 3사 기준으로 기술 SEO 진단하고, 승인 시 코드에 반영한다. 메타데이터·구조화 데이터(JSON-LD)·sitemap/robots·Scaled Content Abuse 리스크를 점검한다. "SEO 점검해줘", "SEO 감사", "검색 노출 점검", "구조화 데이터 추가해줘", "네이버/다음/구글 SEO 확인", "메타태그 점검" 등의 요청에 이 스킬을 사용한다. 글 단위 SEO 카피라이팅은 content-creator 스킬을 사용한다.
+description: 키즐리 웹의 구글·네이버·다음 검색 노출, 색인 급감, Search Console 자료, robots·사이트맵·canonical·구조화 데이터를 진단하고 요청한 기술 SEO 변경을 검증한다. 부모 대상 글 집필은 content-creator가 담당한다.
 ---
 
-# seo-manager 오케스트레이터
+# 키즐리 기술 SEO
 
-## Codex 실행 방법
+## 범위와 실행
 
-모든 경로는 저장소 루트 기준이다. 단계별 역할은 `.codex/agents/<역할>.toml`에 정의한다.
-위임할 수 있으면 주 에이전트가 해당 역할에 입력·출력 경로와 지침을 전달하고 완료 결과를 확인한다.
-위임할 수 없으면 각 파일의 `developer_instructions`를 읽고 같은 단계와 산출물을 순서대로 직접 수행한다.
+- 사용자 질문에서 엔진, 증상, 기간, URL 범위, 원하는 작업을 정한다. 색인 수·검색 노출·클릭·분석 도구 유입을 구별한다. 특정 엔진이나 경로 요청은 그 범위에 집중한다.
+- 단순 설명은 직접 답한다. 점검·검토는 진단까지만 진행한다. 수정까지 요청했다면 해당 범위에 대한 승인으로 처리한다. 외부 제출·배포는 별도 요청이 있을 때만 한다.
+- 루트 AGENTS.md와 [공통 판단 기준](references/naver-daum-google-seo-guide.md)의 해당 절을 적용한다. 과거 docs/seo 보고서는 변경 이력을 해석할 때만 참고한다.
+- 아래 단계별로 해당 역할을 순서대로 호출한다. 요청 원문, 대상, 제공 자료 위치, 작업 경로 및 승인 범위를 전달한다. 역할을 사용할 수 없으면 .codex/agents/의 해당 TOML에서 developer_instructions를 읽고 직접 수행한다.
 
-## 파이프라인 개요
+## 진단
 
-```
-Phase 0: 컨텍스트 확인
-Phase 1: seo-auditor   → apps/web/_workspace/seo/01_seo_audit.md
-Phase 2: 감사 결과 보고 + 적용 여부 확인   ← 기본은 여기서 멈춘다
-Phase 3 (승인 시): seo-engineer → 코드 반영 + apps/web/_workspace/seo/02_seo_changes.md
-Phase 4 (Phase 3 실행 시): lint/typecheck/build 검증, 실패 시 재호출(최대 2회)
-Phase 5: 최종 보고
-```
+1. 기본 작업 경로는 apps/web/_workspace/seo/다. 기존 보고서를 먼저 읽는다. 새 감사로 파일을 덮기 전 기존 보고서 쌍을 작업 경로 아래 고유한 날짜·시각 폴더에 복사해 보존한다. 이전 결과 적용만 요청했다면 기존 보고서를 사용한다.
+2. seo-auditor에게 01_seo_audit.md 작성을 맡긴다. 재점검 시 이전 항목별로 해결·지속·재현 불가·범위 밖을 표시한다. 다른 범위의 보고서를 재사용하지 않는다.
+3. 보고서를 읽고 증상에 대한 답, 근거, 엔진별 영향, 확인하지 못한 사항, 우선 조치를 요약한다. 접근할 수 없는 포털 자료는 판단을 바꿀 최소 항목만 안내한다. 수정 요청이 없으면 여기서 끝낸다.
 
-**실행 모드:** 서브 에이전트 순차 파이프라인
-**범위:** 사이트 구조·기술 SEO만. 블로그 글 카피/키워드는 `content-creator` 스킬(`seo-writer`)이 담당하므로 겹치지 않는다.
-**API 자격증명 없음이 전제** — Search Console/서치어드바이저/Daum 검색등록 API 연동은 하지 않는다. 사람이 포털에서 해야 할 일은 감사 리포트의 "수동 조치 체크리스트"로만 생성한다.
+## 변경과 검증
 
----
-
-## Phase 0: 컨텍스트 확인
-
-`apps/web/_workspace/seo/` 존재 여부로 실행 모드 결정:
-
-| 상태 | 처리 |
-|------|------|
-| 없음 | 초기 실행 → Phase 1부터 |
-| 있음 + "감사만/다시 점검" 요청 | Phase 1만 재실행 |
-| 있음 + "적용해줘/반영해줘" 요청 (이전 감사 결과 존재) | Phase 3부터 (Phase 1 재실행 없이 기존 `01_seo_audit.md` 사용) |
-| 있음 + 새로운 범위/주제로 재요청 | 기존 `seo/`를 `seo_{YYYYMMDD_HHMMSS}/`로 이동 후 새로 생성 |
-
----
-
-## Phase 1: SEO 감사 (seo-auditor)
-
-.codex/agents/seo-auditor.toml 파일을 읽고 지시에 따라 작업하세요.
-
-필독:
-- .agents/skills/seo-manager/references/naver-daum-google-seo-guide.md
-- AGENTS.md (§22, §25, §27)
-
-분석 범위: apps/web/app/ 전체, apps/web/app/sitemap.ts, apps/web/public/robots.txt
-출력: apps/web/_workspace/seo/01_seo_audit.md
-
-코드를 수정하지 마세요 — 진단과 이슈 목록 작성만 합니다.
-
-완료 확인: `apps/web/_workspace/seo/01_seo_audit.md` 존재
-
----
-
-## Phase 2: 감사 결과 보고 + 승인 확인
-
-`01_seo_audit.md`를 읽고 사용자에게 보고한다:
-
-1. P0/P1/P2 건수와 요약 평가 (특히 Scaled Content Abuse 리스크 수준)
-2. P0 이슈 목록 (파일:라인, 문제, 영향 엔진)
-3. 수동 조치 체크리스트 요약
-4. **"코드에 반영할까요, 감사 리포트로 마무리할까요?"** 를 사용자에게 명시적으로 묻는다
-
-사용자가 적용을 승인하지 않으면 여기서 종료. `apps/web/_workspace/seo/` 는 보존한다(삭제 금지).
-
----
-
-## Phase 3: SEO 반영 (seo-engineer) — 승인 시에만
-
-.codex/agents/seo-engineer.toml 파일을 읽고 지시에 따라 작업하세요.
-
-입력:
-- apps/web/_workspace/seo/01_seo_audit.md (반영할 이슈 목록)
-- .agents/skills/seo-manager/references/naver-daum-google-seo-guide.md
-
-반영 범위: P0 + P1 (사용자가 P2 또는 특정 항목만 별도 지시했다면 그에 따름)
-출력: 수정된 코드 + apps/web/_workspace/seo/02_seo_changes.md
-
-완료 전 pnpm lint / pnpm typecheck / pnpm build 로 직접 검증하세요.
-
----
-
-## Phase 4: 빌드 검증
-
-`02_seo_changes.md`의 검증 결과 확인:
-- lint/typecheck/build 모두 ✅ → Phase 5
-- 하나라도 ❌ → seo-engineer 재호출 (최대 2회)
-- 2회 후에도 실패 → `02_seo_changes.md`에 미해결로 기록하고 Phase 5로 진행, 사용자에게 명확히 경고
-
----
-
-## Phase 5: 최종 보고
-
-사용자에게 보고:
-
-1. **감사 요약** (P0/P1/P2 건수, Scaled Content Abuse 리스크 평가)
-2. **반영 여부** — Phase 3을 실행했다면 변경 파일 목록과 검증(lint/typecheck/build) 통과 여부
-3. **미해결 항목** — 코드 변경만으로 불가능한 것(콘텐츠 기획 필요 등), 재검증 한도 초과 항목
-4. **수동 조치 체크리스트** — 사람이 각 포털에서 해야 할 일
-5. `apps/web/_workspace/seo/` 보존 (삭제 금지)
-
----
-
-## 부분 재실행 가이드
-
-- "SEO 감사만 다시 해줘" → Phase 0(기존 보존) → Phase 1 → Phase 2
-- "지난번 감사 결과 반영해줘" → Phase 0 → Phase 3(기존 `01_seo_audit.md` 재사용) → Phase 4 → Phase 5
-- "daycare 상세만 다시 점검해줘" → Phase 1을 범위 한정 프롬프트로 재호출
-
----
-
-## 에러 핸들링
-
-| 상황 | 전략 |
-|------|------|
-| seo-auditor가 라이브 URL 확인(웹 페이지 열기) 실패 | 로컬 코드 기준으로만 진단, 리포트에 "라이브 확인 실패" 명시 |
-| seo-engineer가 감사 리포트와 실제 코드 구조 불일치 발견 | 해당 이슈 스킵, `02_seo_changes.md`에 사유 기록 |
-| 빌드 실패가 SEO 변경과 무관한 기존 이슈 | 수정하지 않고 "기존 이슈, 범위 밖"으로 명시 후 보고 |
-| Phase 3에서 되돌리기 어려운 변경(sitemap 구조 전환 등) 필요 | 진행 전 사용자에게 별도 확인 |
-
----
-
-## 테스트 시나리오
-
-### 정상 흐름 (감사만)
-1. 사용자: "SEO 점검해줘"
-2. Phase 1: seo-auditor가 daycare 상세의 구조화 데이터 부재를 P0(Scaled Content Abuse 연관)로 지적
-3. Phase 2: 요약 보고 후 "반영할까요?" 질문 → 사용자가 "리포트만 보고 싶다"고 답함 → 종료
-
-### 정상 흐름 (감사+반영)
-1. 사용자: "SEO 점검하고 바로 고쳐줘"
-2. Phase 1~2: 감사 및 요약 보고, 승인으로 간주하고 Phase 3 진행
-3. Phase 3: seo-engineer가 `LocalBusiness`/`Article` JSON-LD 추가, sitemap 누락 라우트 보완
-4. Phase 4: lint/typecheck/build 통과
-5. Phase 5: 변경 파일 목록 + "고유 데이터 훅 부재는 콘텐츠 기획 필요 — 코드로 미해결" 보고
-
-### 부분 재실행
-1. 사용자: "저번에 감사한 거 반영해줘"
-2. Phase 0: `apps/web/_workspace/seo/01_seo_audit.md` 존재 확인 → Phase 3부터 시작
-3. Phase 3~5 진행
+1. 사용자가 지정한 항목과 보고서 ID를 연결한다. 기존 보고서의 리비전·배포 상태·재현 조건이 달라졌으면 해당 부분을 다시 확인한다. 이전 보고서가 없으면 요청 범위만 진단한다.
+2. seo-engineer에게 승인된 ID와 검증 조건을 전달한다. 심각도가 높아도 승인 범위를 확장하지 않는다. 공통 지시어 변경, 대량 색인 전환, 사이트맵 분리, URL 이전이 요청에 포함되지 않았다면 영향·대안·복구 방법을 제시하고 해당 결정만 보류한다.
+3. 02_seo_changes.md와 실제 diff를 대조한다. 검증 실패는 원인에 따라 수정 후 재검증한다. 기존 문제나 접근 제약은 별도로 보고한다.
+4. 수정·보류 항목, 검사 결과, 보고서 경로, 배포 후 비교할 지표를 보고한다. 로컬 검증, 배포 확인, 검색엔진 재처리 결과를 구분한다.
