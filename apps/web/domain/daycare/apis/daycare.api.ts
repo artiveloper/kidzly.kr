@@ -198,7 +198,7 @@ export async function fetchDaycareNearby(
  *   전체 동기화가 시도명 개편을 따라가고 옛 시군구를 지우도록 고쳐져 이제 두 테이블이 맞춰진다.
  * - 이름순 정렬, count:'exact'로 전체 건수 동시 반환
  * - limit 기본 DEFAULT_REGION_LIST_LIMIT(1000) — 실질적으로 지역 내 전체 어린이집을 반환하는
- *   안전장치용 상한. CLAUDE.md §19 "목록 조회 limit() 강제" 준수를 위해 무제한 대신 넉넉한
+ *   안전장치용 상한. AGENTS.md §13 "목록 조회 limit() 강제" 준수를 위해 무제한 대신 넉넉한
  *   상수를 둔 것이며, 실제 컷이 발생하는 지역은 없다(실측 최대 779건)
  */
 export async function fetchDaycaresBySigungu(

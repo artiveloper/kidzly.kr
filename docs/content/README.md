@@ -130,7 +130,7 @@ npx velite build
 
 ## 집필 규칙 요약
 
-상세는 `.claude/agents/seo-writer.md`와 `.claude/skills/content-creator/`에 있다. 자주 걸리는 것만 옮겨둔다.
+상세는 `.codex/agents/seo-writer.toml`와 `.agents/skills/content-creator/`에 있다. 자주 걸리는 것만 옮겨둔다.
 
 ### 제목
 

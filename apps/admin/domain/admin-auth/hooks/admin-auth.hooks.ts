@@ -11,7 +11,7 @@ export function useSignIn() {
         mutationFn: signInWithEmail,
         onSuccess: () => {
             router.replace('/');
-            // 새 세션 쿠키로 서버 레이아웃을 다시 실행해야 한다 (CLAUDE.md 18번 인증 예외)
+            // 새 세션 쿠키로 서버 레이아웃을 다시 실행해야 한다 (AGENTS.md 18번 인증 예외)
             router.refresh();
         },
     });
@@ -35,7 +35,7 @@ export function useChangePassword() {
     return useMutation({
         mutationFn: changePassword,
         onSuccess: () => {
-            // 변경된 사용자 메타데이터를 서버(proxy·레이아웃)가 다시 읽어야 한다 (CLAUDE.md 18번 인증 예외)
+            // 변경된 사용자 메타데이터를 서버(proxy·레이아웃)가 다시 읽어야 한다 (AGENTS.md 18번 인증 예외)
             router.refresh();
         },
     });

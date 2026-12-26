@@ -13,7 +13,7 @@ PR의 **Project checks**는 변경 경로의 합집합을 검사한다. 수동 �
 | 공통 패키지, 루트 설정, 타입 생성 스크립트 | Supabase, Web, Admin 타입 |
 | Sync 코드, 테스트, 의존성, 배치 워크플로 | Ruff, Python 단위 및 PostgreSQL 통합 테스트 |
 | Alembic 리비전과 설정, DB 및 배포 워크플로, 검사 경로 규칙 | 양쪽 전체 |
-| 문서와 Claude 설정만 변경 | 경로 판별만 실행 |
+| 문서와 Codex 설정만 변경 | 경로 판별만 실행 |
 
 PR은 운영 시크릿을 쓰지 않는다. 타입 검사는 커밋된 파일을 기준으로 하므로 실제 DB와의 차이는 `pnpm db:check`로 따로 검증한다. 로컬에서는 Docker 없이 타입 검사와 단위 테스트를 실행할 수 있다.
 
@@ -36,7 +36,7 @@ uv run --frozen --extra migrations pytest -m integration
 
 ## Hostinger 자동 배포 범위
 
-`main`에 푸시한 변경이 모두 [배포 제외 목록](../.github/workflows/promote-deploy.yml)에 속하면 `deploy` 브랜치를 갱신하지 않는다. Sync, Admin, `database`, `.github`, `docs`, `.claude`, 루트 Markdown과 `.gitignore`, `scripts/db-types.mjs`, `scripts/supabase-cli.mjs`가 해당한다.
+`main`에 푸시한 변경이 모두 [배포 제외 목록](../.github/workflows/promote-deploy.yml)에 속하면 `deploy` 브랜치를 갱신하지 않는다. Sync, Admin, `database`, `.github`, `docs`, `.agents`, `.codex`, 루트 Markdown과 `.gitignore`, `scripts/db-types.mjs`, `scripts/supabase-cli.mjs`가 해당한다.
 
 웹 코드, 공통 패키지, 루트 `package.json`이나 잠금 파일 등 목록 밖의 변경이 하나라도 섞이면 승격을 시도한다. PR 검사와 수동 승격은 이 필터의 영향을 받지 않는다.
 

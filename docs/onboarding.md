@@ -27,7 +27,7 @@
   - `apps/web/content/blog` — 블로그 MDX 원문 (Velite로 빌드 타임 컴파일)
   - `apps/admin` — 운영 관리자 앱 (Supabase Auth 로그인)
   - `packages/supabase`, `packages/ui` — Supabase 클라이언트·타입, 공유 UI
-- 코드 규칙은 [CLAUDE.md](../CLAUDE.md), 전체 개요는 [README.md](../README.md)
+- 코드 규칙은 [AGENTS.md](../AGENTS.md), 전체 개요는 [README.md](../README.md)
 - 첫 기여로 좋은 작업: <status.md의 "다음"에서 골라도 됨>
 
 ## 4. 우리가 일하는 방식

@@ -198,7 +198,15 @@ pnpm supabase:cli login
 
 ## 개발 규칙
 
-코드 작성 규칙은 [`CLAUDE.md`](./CLAUDE.md)에 정리되어 있습니다. 핵심만 옮기면 다음과 같습니다.
+### Codex 사용법
+
+저장소 루트에서 새 Codex 세션을 열면 프로젝트 스킬과 역할을 사용할 수 있습니다. 별도의 개발 킷 설치는 필요 없습니다.
+
+- `$orchestrate`로 여러 계층에 걸친 개발 작업을 진행합니다.
+- `$content-creator`로 글을 작성하거나 기존 원고를 수정합니다. [발행 가이드](docs/content/README.md)를 따르며 루트 `_workspace/`에 초안과 이미지를 보관합니다. PNG 캡처에는 Python Playwright와 Chromium이 필요합니다.
+- `$seo-manager`로 사이트를 진단하고 승인한 항목만 코드에 반영합니다.
+
+코드 작성 규칙은 [`AGENTS.md`](./AGENTS.md)에 정리되어 있습니다. 핵심만 옮기면 다음과 같습니다.
 
 - 들여쓰기는 **4공백**, 타입은 `type` 사용, `any`·non-null assertion(`!`) 금지
 - 서버 데이터 상태는 React Query만 사용하고 `useState` + fetch를 쓰지 않습니다

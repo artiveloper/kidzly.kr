@@ -29,7 +29,7 @@
 ---
 
 ## Phase 1 — kidzly-sync
-> `D:\sources\project\kidzly\kidzly-sync`. 그 repo의 CLAUDE.md·`kidzly-migration` 스킬 컨벤션을 따른다. Flyway 경로 `src/main/resources/db/migration/`, 현재 최신 V12 → **V13**.
+> `apps/sync/AGENTS.md`와 `database/README.md`를 따른다. 아래 Flyway 버전은 이전 계획이며 실제 변경은 Alembic 리비전으로 작성한다.
 
 - [ ] `V13__create_region_stats.sql` — `MATERIALIZED VIEW region_stats`
   - `status='정상'`만 집계. `GROUP BY GROUPING SETS ((sido_name), (sido_name, sigungu_code, sigungu_name))`로 시도·시군구 2계층을 한 뷰에 담는다.
@@ -40,7 +40,7 @@
 - [ ] 로컬 검증: 시도행 16 + 시군구행 약 277, 은평구 행이 위 기준값과 일치하는지 확인.
 
 ## Phase 2 — kidzly.kr (web)
-> CLAUDE.md 도메인 구조 준수. 4공백, Server Component 우선, 날짜/포맷은 `lib/format.ts`.
+> AGENTS.md 도메인 구조 준수. 4공백, Server Component 우선, 날짜/포맷은 `lib/format.ts`.
 
 - [ ] `apps/web/domain/region-stats/`(신규) 또는 `domain/region` 확장
   - `types/index.ts`: `RegionStat { total, capacitySum, currentChildSum, vehicleCount, typeCounts }`

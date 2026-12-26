@@ -14,11 +14,11 @@
 ## ✅ 최근 완료 (2주치만 남기고 삭제)
 - 2026-10-27 어린이집 상세에 쿠팡 파트너스 배너 추가, 개인정보처리방침 반영
 - 2026-10-27 지도 목록의 어린이집 상세 링크 prefetch 끔 (on-demand ISR 렌더·DB 조회 억제)
-- 2026-10-27 kidzly-refactor 하네스를 claude-devkits 플러그인으로 대체
+- 2026-12-23 개발·콘텐츠·SEO 작업을 프로젝트 로컬 Codex 스킬과 역할로 이관
 - 2026-10-25 Hostinger 빌드·배포 대응 (pnpm 11 설치, webpack 빌드, tsconfig 전역 타입, standalone 출력 평탄화)
 - 2026-10-23 홈·콘텐츠 상세에 쿠팡 파트너스 배너 추가, 개인정보처리방침에 광고·쿠키 안내 추가
 - 2026-10-15 어린이집 상세를 구글 색인에서만 제외 (네이버·다음은 유지)
 
 ## 💭 언젠가 (Someday / 아이디어)
 - 지역 base 경로(`/daycares/[[...region]]`) ISR 전환 — 비용 관찰 후 필요할 때만 (perf 문서 §4)
-- `apps/web/app/global-error.tsx` 추가 — CLAUDE.md §20의 전역 에러 경계가 아직 없다
+- `apps/web/app/global-error.tsx` 추가 — AGENTS.md §20의 전역 에러 경계가 아직 없다
