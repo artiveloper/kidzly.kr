@@ -7,7 +7,6 @@ import { ArrowLeft, Check, Share2 } from 'lucide-react';
 import { Button } from '@workspace/ui/components/button';
 import { sendGAEvent } from '@next/third-parties/google';
 import type { DaycareDetail } from '@/domain/daycare';
-import { popDaycareReturnUrl } from '@/lib/navigation';
 
 type Props = {
     detail: DaycareDetail;
@@ -38,23 +37,13 @@ export default function DaycareDetailHeading({ detail, standalone, onClose }: Pr
         }
     };
 
-    const handleBack = () => {
-        if (detail.latitude && detail.longitude) {
-            sessionStorage.setItem(
-                'map_initial_center',
-                JSON.stringify({ lat: detail.latitude, lng: detail.longitude })
-            );
-        }
-        router.replace(popDaycareReturnUrl());
-    };
-
     return (
         <div className={standalone
             ? 'flex items-center gap-2 border-b border-gray-100 px-3 py-4'
             : 'sticky top-0 z-10 flex items-center border-b border-gray-200 bg-white px-2 py-2'
         }>
             {!standalone && (
-                <Button variant="ghost" size="icon" onClick={onClose ?? handleBack} aria-label="뒤로가기" className="size-11 shrink-0">
+                <Button variant="ghost" size="icon" onClick={onClose ?? (() => router.back())} aria-label="뒤로가기" className="size-11 shrink-0">
                     <ArrowLeft size={18} />
                 </Button>
             )}

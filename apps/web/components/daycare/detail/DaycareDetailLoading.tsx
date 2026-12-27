@@ -9,7 +9,7 @@ export default function DaycareDetailLoading() {
     const router = useRouter();
 
     const handleBack = () => {
-        router.replace('/map');
+        router.back();
     };
 
     return (

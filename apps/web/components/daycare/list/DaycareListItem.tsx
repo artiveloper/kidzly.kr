@@ -5,7 +5,7 @@ import { Clock, MapPin, Phone, Users } from 'lucide-react';
 import { Badge } from '@workspace/ui/components/badge';
 import type { DaycareListItem, DaycareAgeFilter } from '@/domain/daycare';
 import { DAYCARE_AGE_LABELS } from '@/domain/daycare';
-import { saveDaycareReturnUrl } from '@/lib/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 interface DaycareListItemProps {
     daycare: DaycareListItem;
@@ -15,6 +15,8 @@ interface DaycareListItemProps {
 
 
 export default function DaycareListItem({ daycare, activeAge, onHover }: DaycareListItemProps) {
+    const pathname = usePathname();
+    const search = useSearchParams().toString();
     // 정원 대비 현원 비율 (정원 또는 현원이 없으면 null)
     const occupancyRate =
         daycare.capacity && daycare.currentChildCount
@@ -27,12 +29,12 @@ export default function DaycareListItem({ daycare, activeAge, onHover }: Daycare
 
     return (
         <Link
-            href={`/daycare/${daycare.id}`}
-            replace
+            href={`/daycare/${daycare.id}${search ? `?${search}` : ''}`}
+            replace={pathname.startsWith('/daycare/')}
+            scroll={false}
             // 상세는 on-demand ISR이라 캐시에 없는 항목은 prefetch만으로 서버 렌더·DB 조회가 난다.
             // 지도 목록은 항목이 많고 스크롤·필터로 자주 바뀌어 보이는 것마다 요청이 몰린다.
             prefetch={false}
-            onClick={saveDaycareReturnUrl}
             onMouseEnter={() => onHover?.(daycare.id)}
             onMouseLeave={() => onHover?.(null)}
             className="block border-b border-gray-100 px-4 py-3.5 transition-all hover:bg-gray-50"

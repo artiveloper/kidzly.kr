@@ -21,7 +21,6 @@ import { useIsMobile } from '@workspace/ui/hooks/use-mobile';
 import DaycareDetailView from '../detail/DaycareDetailView';
 import DaycareDetailLoading from '../detail/DaycareDetailLoading';
 import DaycareFilters from '../list/filters/DaycareFilters';
-import { saveDaycareReturnUrl } from '@/lib/navigation';
 import { usePlaygroundsInBounds } from '@/domain/playground';
 import { placeFilterParsers, toPlaceFilters, usePlacesInBounds } from '@/domain/place';
 import {
@@ -57,15 +56,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
         if (lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
             return { lat, lng };
         }
-        if (typeof window === 'undefined') return null;
-        const raw = sessionStorage.getItem('map_initial_center');
-        if (!raw) return null;
-        try {
-            sessionStorage.removeItem('map_initial_center');
-            return JSON.parse(raw) as { lat: number; lng: number };
-        } catch {
-            return null;
-        }
+        return null;
     });
 
     // 목록 Drawer 상태 — 홈 검색(q 파라미터)으로 진입하면 모바일에서 목록을 열어 결과를 노출
@@ -126,11 +117,6 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
     });
 
     const mapViewRef = useRef<NaverMapHandle>(null);
-    const listScrollRef = useRef<HTMLDivElement>(null);
-    const savedScrollTop = useRef(0);
-    const daycaresRef = useRef(daycares);
-    daycaresRef.current = daycares;
-
     // pathname 기반 선택된 어린이집 ID (마커 강조 + Drawer 제어 공통)
     const pathnameId = pathname.startsWith('/daycare/') ? pathname.slice('/daycare/'.length) : null;
 
@@ -141,29 +127,8 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
         ? linkedDaycareId
         : null;
 
-    useEffect(() => {
-        if (!activeDaycareId) return;
-        const daycare = daycaresRef.current.find(d => d.id === activeDaycareId);
-        if (daycare?.latitude && daycare?.longitude) {
-            mapViewRef.current?.panTo(daycare.latitude, daycare.longitude);
-        }
-    }, [activeDaycareId]);
-
-    // 목록 Drawer에서 상세로 진입 시 ID
-    const listDaycareId = isMobile && isListOpen && activeDaycareId ? activeDaycareId : null;
-
-    // 목록 상세 진입 시 스크롤 저장, 복귀 시 복원
-    useEffect(() => {
-        if (listDaycareId) {
-            savedScrollTop.current = listScrollRef.current?.scrollTop ?? 0;
-        } else {
-            requestAnimationFrame(() => {
-                if (listScrollRef.current) {
-                    listScrollRef.current.scrollTop = savedScrollTop.current;
-                }
-            });
-        }
-    }, [listDaycareId]);
+    // 목록에서 연 상세를 닫으면 마운트된 목록의 스크롤 위치가 유지된다.
+    const listDaycareId = isMobile && isListOpen ? activeDaycareId : null;
 
     // 모바일 키보드 오픈 시 브라우저가 body를 스크롤해 Drawer가 Header 뒤로 밀리는 현상 방지
     useEffect(() => {
@@ -196,8 +161,9 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
     };
 
     const handleSelectDaycare = (id: string) => {
-        saveDaycareReturnUrl();
-        router.replace(`/daycare/${id}${window.location.search}`);
+        const href = `/daycare/${id}${window.location.search}`;
+        if (pathnameId) router.replace(href, { scroll: false });
+        else router.push(href, { scroll: false });
     };
 
     const handleOpenList = () => {
@@ -306,7 +272,6 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
             setRecentSearches((prev) => prev.filter((r) => r !== s)),
         daycares: filteredDaycares,
         isLoading: waitingForCenter || isFetching,
-        scrollRef: listScrollRef,
         promoPosts,
     };
 
@@ -422,14 +387,19 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
                         {...playgroundPanelProps}
                         onClose={() => setIsListOpen(false)}
                     />
-                ) : listDaycareId ? (
-                    <div className="flex-1 overflow-y-auto pb-4">
-                        <Suspense fallback={<DaycareDetailLoading />}>
-                            <DaycareDetailView id={listDaycareId} latestPosts={latestPosts} />
-                        </Suspense>
-                    </div>
                 ) : (
-                    <ListPanel {...panelProps} onClose={() => setIsListOpen(false)} />
+                    <>
+                        <div className={listDaycareId ? 'hidden' : 'min-h-0 flex-1'}>
+                            <ListPanel {...panelProps} onClose={() => setIsListOpen(false)} />
+                        </div>
+                        {listDaycareId && (
+                            <div className="flex-1 overflow-y-auto pb-4">
+                                <Suspense fallback={<DaycareDetailLoading />}>
+                                    <DaycareDetailView id={listDaycareId} latestPosts={latestPosts} />
+                                </Suspense>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
 
