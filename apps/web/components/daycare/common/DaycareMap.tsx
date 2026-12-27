@@ -298,6 +298,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
         <div className="flex flex-col h-dvh overflow-hidden">
             {/* 모바일은 지도 위 공간이 좁아 헤더 가운데(내비게이션이 안 쓰는 자리)에 넣는다 */}
             <Header
+                mapLayout
                 hideBottomNav={isMobile && (isListOpen || !!activeDaycareId)}
                 mobileCenter={
                     MAP_LAYER_TABS_ENABLED ? (
@@ -312,7 +313,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
 
             {/* 모바일은 지도가 하단 탭 바 위에서 끝난다. 오버레이로 탭 바가 숨어도 지도 크기는 유지해
                 bounds가 바뀌어 목록이 다시 조회되지 않게 한다 */}
-            <div className="flex flex-1 overflow-hidden pt-14 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+            <div className="flex flex-1 overflow-hidden pt-14 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0 lg:pt-0 lg:pl-18">
                 <aside className="hidden md:flex w-[360px] shrink-0 flex-col bg-white border-r border-gray-200 overflow-hidden shadow-sm z-10">
                     {isPlaceLayer ? (
                         <PlaceListPanel {...placePanelProps} />

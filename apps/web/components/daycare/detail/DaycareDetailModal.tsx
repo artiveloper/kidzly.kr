@@ -23,7 +23,7 @@ export default function DaycareDetailModal({ id, latestPosts }: DaycareDetailMod
     if (!pathname.startsWith('/daycare/')) return null;
 
     return (
-        <div className="fixed inset-x-0 bottom-0 top-14 z-50 flex flex-col overflow-y-auto bg-white md:left-0 md:right-auto md:w-[360px] md:border-r md:border-gray-200 md:shadow-sm">
+        <div className="fixed inset-x-0 bottom-0 top-14 z-50 flex flex-col overflow-y-auto bg-white md:left-0 md:right-auto md:w-[360px] md:border-r md:border-gray-200 md:shadow-sm lg:top-0 lg:left-18">
             <Suspense fallback={<DaycareDetailLoading />}>
                 <DaycareDetailView id={id} latestPosts={latestPosts} />
             </Suspense>

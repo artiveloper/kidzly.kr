@@ -51,7 +51,7 @@ export default async function MapPage() {
             <div className="daum-wm-title hidden">{TITLE}</div>
             <div className="daum-wm-content hidden">{DESCRIPTION}</div>
             <h1 className="sr-only">어린이집 찾기</h1>
-            <Suspense fallback={<Header />}>
+            <Suspense fallback={<Header mapLayout />}>
                 <DaycareMap promoPosts={promoPosts} latestPosts={latestPosts} />
             </Suspense>
             <PromoToast latestPost={promoPosts[0]} />
