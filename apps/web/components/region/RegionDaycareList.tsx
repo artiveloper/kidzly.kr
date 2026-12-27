@@ -1,7 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
-import Link from 'next/link';
+import { useEffect, useMemo } from 'react';
 import { useQueryState } from 'nuqs';
 import { useDaycareRegionList, daycareFilterParsers } from '@/domain/daycare';
 import TypeBadge from '@/components/rankings/TypeBadge';
@@ -12,7 +11,7 @@ type Props = {
 };
 
 // 카드는 이름+유형뱃지+주소만(밀도 낮춰 대형 지역도 스크롤 부담 적게) — SSR 시 실제 <a href>가
-// hydration 전에 존재해야 하므로 next/link를 직접 렌더(클라이언트 전용 표시로 숨기지 않음)
+// 지도에서 쓰는 상세 패널 경로를 거치지 않도록 문서 링크로 이동한다.
 // totalCount > items.length 안내문구는 안전장치 상한(1000)에 걸리는 이상 데이터 대비용으로
 // 남겨둠 — 실제 지역에서는 노출되지 않음(실측 최대 779건)
 //
@@ -40,6 +39,14 @@ export default function RegionDaycareList({ sigunguCode }: Props) {
         [data.items, activeType],
     );
 
+    useEffect(() => {
+        const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+        const scrollTop = window.history.state?.regionListScroll;
+        if (navigation?.type !== 'back_forward' || typeof scrollTop !== 'number') return;
+        const frame = requestAnimationFrame(() => window.scrollTo(0, scrollTop));
+        return () => cancelAnimationFrame(frame);
+    }, []);
+
     return (
         <div>
             {items.length === 0 ? (
@@ -56,10 +63,15 @@ export default function RegionDaycareList({ sigunguCode }: Props) {
                     <ul className="grid grid-cols-1 gap-2">
                         {items.map((item) => (
                             <li key={item.id}>
-                                <Link
+                                <a
                                     href={`/daycare/${item.id}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                    onClick={(event) => {
+                                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                                        window.history.replaceState(
+                                            { ...window.history.state, regionListScroll: window.scrollY },
+                                            '',
+                                        );
+                                    }}
                                     className="flex min-h-11 flex-col justify-center gap-1 rounded-lg border border-gray-100 bg-white px-3 py-2.5 transition-all hover:border-gray-200 hover:shadow-sm active:bg-gray-50"
                                 >
                                     <div className="flex min-w-0 items-center gap-1.5">
@@ -69,7 +81,7 @@ export default function RegionDaycareList({ sigunguCode }: Props) {
                                         </span>
                                     </div>
                                     <p className="truncate text-xs text-gray-500">{item.address}</p>
-                                </Link>
+                                </a>
                             </li>
                         ))}
                     </ul>
