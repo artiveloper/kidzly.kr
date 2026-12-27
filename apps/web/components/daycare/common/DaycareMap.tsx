@@ -2,11 +2,13 @@
 
 import { useState, useMemo, useRef, useEffect, Suspense } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { parseAsString, useQueryState } from 'nuqs';
+import { parseAsFloat, parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import type { MapBounds } from '@/domain/daycare';
 import { DEFAULT_BOUNDS, useDaycaresInBounds, daycareFilterParsers } from '@/domain/daycare';
 import type { BlogPostMeta } from '@/lib/blog';
 import { useDebounce } from '@/hooks/useDebounce';
+import { X } from 'lucide-react';
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 import Header from '@/components/common/Header';
 import ListPanel from '../list/ListPanel';
 import NaverMap, {
@@ -50,7 +52,11 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
     // PC 목록 hover 중인 어린이집 — 지도 마커를 선택 상태와 동일하게 강조
     const [hoveredId, setHoveredId] = useState<string | null>(null);
 
+    const [{ lat, lng }] = useQueryStates({ lat: parseAsFloat, lng: parseAsFloat });
     const [initialCenter] = useState<{ lat: number; lng: number } | null>(() => {
+        if (lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+            return { lat, lng };
+        }
         if (typeof window === 'undefined') return null;
         const raw = sessionStorage.getItem('map_initial_center');
         if (!raw) return null;
@@ -130,6 +136,10 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
 
     // 어린이집 레이어가 아니면 어린이집 상세를 띄우지 않는다 (딥링크로 두 상태가 함께 들어올 수 있다)
     const activeDaycareId = isDaycareLayer ? pathnameId : null;
+    const [linkedDaycareId, setLinkedDaycareId] = useQueryState('daycare', parseAsString);
+    const mapSelectionId = isDaycareLayer && !pathnameId && linkedDaycareId && /^\d{11}$/.test(linkedDaycareId)
+        ? linkedDaycareId
+        : null;
 
     useEffect(() => {
         if (!activeDaycareId) return;
@@ -168,11 +178,14 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
         setRawBounds(newBounds);
     };
 
+    // 좌표로 진입한 경우 기본 지역의 캐시가 새 위치의 마커로 잠깐 보이지 않게 한다.
+    const waitingForCenter = initialCenter !== null && bounds === DEFAULT_BOUNDS;
     const filteredDaycares = useMemo(() => {
+        if (waitingForCenter) return [];
         return daycares.filter(
             (d) => activeType.length === 0 || activeType.includes(d.typeName)
         );
-    }, [daycares, activeType]);
+    }, [daycares, activeType, waitingForCenter]);
 
     const handleSearch = (query: string) => {
         const trimmed = query.trim();
@@ -268,9 +281,16 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
           : {
                 items: filteredDaycares,
                 markerTheme: DAYCARE_MARKER_THEME,
-                selectedId: activeDaycareId,
+                selectedId: activeDaycareId ?? mapSelectionId,
                 onSelectItem: handleSelectDaycare,
             };
+
+    const selectedDaycare = mapSelectionId
+        ? filteredDaycares.find((daycare) => daycare.id === mapSelectionId)
+        : undefined;
+    const closeMapSelection = () => {
+        void setLinkedDaycareId(null);
+    };
 
     const panelProps = {
         searchQuery,
@@ -285,7 +305,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
         onRemoveRecentSearch: (s: string) =>
             setRecentSearches((prev) => prev.filter((r) => r !== s)),
         daycares: filteredDaycares,
-        isLoading: isFetching,
+        isLoading: waitingForCenter || isFetching,
         scrollRef: listScrollRef,
         promoPosts,
     };
@@ -320,7 +340,19 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
                     ) : isPlaygroundLayer ? (
                         <PlaygroundListPanel {...playgroundPanelProps} />
                     ) : (
-                        <ListPanel {...panelProps} onHoverDaycare={setHoveredId} />
+                        mapSelectionId ? (
+                            <div className="flex-1 overflow-y-auto">
+                                <ErrorBoundary key={mapSelectionId} fallback={
+                                    <button type="button" className="m-3 min-h-11 text-sm underline" onClick={closeMapSelection}>
+                                        시설 정보를 불러올 수 없습니다. 목록으로 돌아가기
+                                    </button>
+                                }>
+                                    <Suspense fallback={<DaycareDetailLoading />}>
+                                        <DaycareDetailView id={mapSelectionId} latestPosts={latestPosts} onClose={closeMapSelection} />
+                                    </Suspense>
+                                </ErrorBoundary>
+                            </div>
+                        ) : <ListPanel {...panelProps} onHoverDaycare={setHoveredId} />
                     )}
                 </aside>
 
@@ -351,6 +383,21 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
                         onBoundsChange={handleBoundsChange}
                         onOpenBottomSheet={handleOpenList}
                     />
+                    {selectedDaycare && !isListOpen && (
+                        <div className="absolute inset-x-4 bottom-20 z-20 flex items-center rounded-xl border border-gray-200 bg-white p-2 shadow-sm md:hidden">
+                            <button
+                                type="button"
+                                className="min-h-11 min-w-0 flex-1 px-2 text-left"
+                                onClick={() => handleSelectDaycare(selectedDaycare.id)}
+                            >
+                                <span className="block font-semibold text-gray-900">{selectedDaycare.name}</span>
+                                <span className="block text-sm text-gray-600">{selectedDaycare.address}</span>
+                            </button>
+                            <button type="button" className="grid size-11 shrink-0 place-items-center" aria-label="시설 선택 닫기" onClick={closeMapSelection}>
+                                <X size={18} aria-hidden="true" />
+                            </button>
+                        </div>
+                    )}
                     {selectedPlayground && (
                         <PlaygroundInfoCard
                             playground={selectedPlayground}

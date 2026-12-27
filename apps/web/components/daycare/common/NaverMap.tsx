@@ -228,15 +228,18 @@ const NaverMap = forwardRef<NaverMapHandle, NaverMapProps>(function NaverMap({
         let isFirstIdle = true;
 
         naver.maps.Event.addListener(map, 'idle', () => {
-            if (isFirstIdle) { isFirstIdle = false; return; }
+            if (isFirstIdle) {
+                isFirstIdle = false;
+                if (initialCenter) onBoundsChangeRef.current(getBounds(map));
+                return;
+            }
             if (isProgrammaticMoveRef.current) { isProgrammaticMoveRef.current = false; return; }
             setZoom(map.getZoom());
             onBoundsChangeRef.current(getBounds(map));
         });
 
-        // 초기 bounds는 DEFAULT_BOUNDS로 고정 → prefetch cache key와 일치
-        onBoundsChangeRef.current(DEFAULT_BOUNDS);
-    }, [scriptLoaded]);
+        onBoundsChangeRef.current(initialCenter ? getBounds(map) : DEFAULT_BOUNDS);
+    }, [scriptLoaded, initialCenter]);
 
     // 마커 동기화
     useEffect(() => {

@@ -1,14 +1,12 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { ArrowLeft, Check, Share2, ChevronRight } from 'lucide-react';
-import { Button } from '@workspace/ui/components/button';
-import { sendGAEvent } from '@next/third-parties/google';
+import { ChevronRight } from 'lucide-react';
 import { useDaycareDetail } from '@/domain/daycare';
 import type { BlogPostMeta } from '@/lib/blog';
+import DaycareDetailHeading from './DaycareDetailHeading';
 import DaycareDetailContent from './DaycareDetailContent';
 import DaycareNearbySection from './DaycareNearbySection';
 import DaycareNearbySectionError from './DaycareNearbySectionError';
@@ -16,9 +14,8 @@ import DaycareNearbySectionSkeleton from './DaycareNearbySectionSkeleton';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import CoupangBanner from '@/components/common/CoupangBanner';
 import { formatDate } from '@/lib/format';
-import { popDaycareReturnUrl } from '@/lib/navigation';
 
-interface DaycareDetailInnerProps {
+type DaycareDetailInnerProps = {
     id: string;
     latestPosts?: BlogPostMeta[];
     /**
@@ -27,17 +24,12 @@ interface DaycareDetailInnerProps {
      * /daycares의 영구 리다이렉트에 맡긴다(지도·모달의 클라이언트 렌더).
      */
     regionLink?: { href: string; label: string };
-    /**
-     * md 이상에서 쿠팡 배너 폭. 기본값은 PC 모달 컬럼(360) − px-3 좌우(24) = 336.
-     * 전체 페이지(max-w-2xl)는 DaycareDetailSSR이 더 넓은 값을 넘긴다.
-     */
-    bannerDesktopWidth?: number;
+    standalone?: boolean;
+    onClose?: () => void;
 }
 
-export default function DaycareDetailView({ id, latestPosts = [], regionLink, bannerDesktopWidth = 336 }: DaycareDetailInnerProps) {
-    const router = useRouter();
+export default function DaycareDetailView({ id, latestPosts = [], regionLink, standalone = false, onClose }: DaycareDetailInnerProps) {
     const { data: detail } = useDaycareDetail(id);
-    const [copied, setCopied] = useState(false);
 
     // 서버가 경로형 링크를 넘겨주면 그대로 쓰고, 아니면 옛 쿼리 URL로 떨어뜨린다 (regionLink 주석 참고)
     const region =
@@ -46,71 +38,10 @@ export default function DaycareDetailView({ id, latestPosts = [], regionLink, ba
             ? { href: `/daycares?arcode=${detail.sigunguCode}`, label: detail.sigunguName }
             : null);
 
-    const handleShare = async () => {
-        const url = `${window.location.origin}/daycare/${id}`;
-        const shareData = { title: detail.name, url };
-        if (navigator.share && navigator.canShare?.(shareData)) {
-            try {
-                await navigator.share(shareData);
-                sendGAEvent('event', 'share', { method: 'native', content_type: 'daycare', item_id: id });
-            } catch {
-                // 사용자가 취소한 경우 무시
-            }
-        } else {
-            await navigator.clipboard.writeText(url);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-            sendGAEvent('event', 'share', { method: 'clipboard', content_type: 'daycare', item_id: id });
-        }
-    };
-
-    const handleBack = () => {
-        if (detail.latitude && detail.longitude) {
-            sessionStorage.setItem(
-                'map_initial_center',
-                JSON.stringify({ lat: detail.latitude, lng: detail.longitude })
-            );
-        }
-        router.replace(popDaycareReturnUrl());
-    };
-
     return (
         <>
-            <div className="sticky top-0 z-10 border-b border-gray-200 bg-white">
-                <div className="flex items-center px-2 py-2">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleBack}
-                        aria-label="뒤로가기"
-                        className="size-11 shrink-0"
-                    >
-                        <ArrowLeft size={18} />
-                    </Button>
-
-                    <div className="min-w-0 flex-1 px-2 text-center">
-                        <h1 className="truncate text-sm leading-snug font-semibold text-gray-900">
-                            {detail.name}
-                        </h1>
-                    </div>
-
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleShare}
-                        aria-label="공유"
-                        className="size-11 shrink-0"
-                    >
-                        {copied ? (
-                            <Check size={18} className="text-emerald-500" />
-                        ) : (
-                            <Share2 size={18} />
-                        )}
-                    </Button>
-                </div>
-            </div>
-
-            <DaycareDetailContent daycare={detail} />
+            <DaycareDetailHeading detail={detail} standalone={standalone} onClose={onClose} />
+            <DaycareDetailContent daycare={detail} standalone={standalone} />
 
             <ErrorBoundary fallback={<DaycareNearbySectionError />}>
                 <Suspense fallback={<DaycareNearbySectionSkeleton />}>
@@ -125,7 +56,7 @@ export default function DaycareDetailView({ id, latestPosts = [], regionLink, ba
 
             {/* 쿠팡 파트너스 — 어린이집 정보·후기를 끊지 않도록 그 아래에 둔다 */}
             <div className="border-t-8 border-gray-100 px-3 py-5">
-                <CoupangBanner desktopWidth={bannerDesktopWidth} />
+                <CoupangBanner desktopWidth={standalone ? 632 : 336} />
             </div>
 
             {latestPosts.length > 0 && (

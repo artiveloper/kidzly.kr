@@ -3,6 +3,7 @@
 import { Badge } from '@workspace/ui/components/badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@workspace/ui/components/table';
 import type { DaycareDetail } from '@/domain/daycare';
+import DaycareLocation from './DaycareLocation';
 import { formatDate } from '@/lib/format';
 
 export function calcYearsSince(dateStr: string | null): number | null {
@@ -54,7 +55,7 @@ function InfoGrid({ rows }: { rows: { label: string; value: React.ReactNode }[] 
     );
 }
 
-export default function DaycareDetailContent({ daycare }: { daycare: DaycareDetail }) {
+export default function DaycareDetailContent({ daycare, standalone }: { daycare: DaycareDetail; standalone: boolean }) {
     const occupancyRate =
         daycare.capacity && daycare.currentChildCount
             ? Math.round((daycare.currentChildCount / daycare.capacity) * 100)
@@ -63,6 +64,10 @@ export default function DaycareDetailContent({ daycare }: { daycare: DaycareDeta
     const serviceList = daycare.services
         ? daycare.services.split(',').map((s) => s.trim()).filter(Boolean)
         : [];
+
+    const location = standalone && daycare.latitude && daycare.longitude
+        ? <DaycareLocation id={daycare.id} name={daycare.name} lat={daycare.latitude} lng={daycare.longitude} />
+        : null;
 
     const basicInfoRows = [
         daycare.typeName && { label: "유형", value: daycare.typeName },
@@ -126,10 +131,11 @@ export default function DaycareDetailContent({ daycare }: { daycare: DaycareDeta
                 </div>
             )}
 
-            {basicInfoRows.length > 0 && (
+            {(basicInfoRows.length > 0 || location) && (
                 <div className="px-3 py-5">
                     <SectionTitle>기본 정보</SectionTitle>
                     <InfoGrid rows={basicInfoRows} />
+                    {location}
                 </div>
             )}
 

@@ -166,8 +166,7 @@ export async function DaycareDetailSSR({ id }: { id: string }) {
                             }
                             : undefined
                     }
-                    // 632 = max-w-2xl(672) − 페이지와 섹션 여백(40)
-                    bannerDesktopWidth={632}
+                    standalone
                 />
             </HydrationBoundary>
         </>

@@ -7,7 +7,9 @@ import {
     buildDaycareMetaStrings,
     DaycareDetailSSR,
 } from '@/components/daycare/detail/DaycareDetailSSR';
-import DaycareDetailLoading from '@/components/daycare/detail/DaycareDetailLoading';
+import DetailSkeleton from '@/components/daycare/detail/DetailSkeleton';
+import Header from '@/components/common/Header';
+import Footer from '@/components/common/Footer';
 
 // 어린이집 데이터는 하루 한 번(새벽 3시경) 동기화되므로 요청마다 조회할 이유가 없다.
 // 캐시가 없으면 크롤러가 상세 24,000여 건을 훑을 때 그 수만큼 DB 조회가 나가고,
@@ -88,12 +90,19 @@ export default async function Page({ params }: Props) {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="mx-auto max-w-2xl bg-white px-1 shadow-sm sm:px-2">
-                <Suspense fallback={<DaycareDetailLoading />}>
+        <>
+            <Header />
+            <main className="mx-auto min-h-dvh max-w-2xl px-1 pt-14 sm:px-2">
+                <Suspense fallback={
+                    <>
+                        <div className="mx-3 my-6 h-7 w-48 animate-pulse rounded bg-gray-100" />
+                        <DetailSkeleton />
+                    </>
+                }>
                     <DaycareDetailSSR id={id} />
                 </Suspense>
-            </div>
-        </div>
+            </main>
+            <Footer />
+        </>
     );
 }
