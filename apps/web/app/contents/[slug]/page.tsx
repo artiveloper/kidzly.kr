@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Clock } from 'lucide-react'
-import { getAllPosts, getPost } from '@/lib/blog'
+import { getAllPosts, getPost, getRelatedPosts } from '@/lib/blog'
 import { formatDate } from '@/lib/format'
 import { buildArticleJsonLd } from '@/lib/structured-data/article'
 import MDXContent from '@/components/blog/MDXContent'
@@ -50,6 +50,7 @@ export default async function BlogPostPage({ params }: Props) {
     const post = getPost(slug)
     if (!post) notFound()
 
+    const relatedPosts = getRelatedPosts(post)
     const url = `${BASE_URL}/contents/${encodeURIComponent(post.slug)}`
     const jsonLd = buildArticleJsonLd({
         title: post.title,
@@ -140,6 +141,24 @@ export default async function BlogPostPage({ params }: Props) {
                             중요한 사항은 관할 기관(주민센터, 보건복지부 등)에 직접 확인하세요.
                         </p>
                     </div>
+
+                    {relatedPosts.length > 0 && (
+                        <nav aria-label="함께 읽기" className="mt-8 border-t border-gray-100 pt-6">
+                            <h2 className="mb-2 text-lg font-bold text-gray-900">함께 읽기</h2>
+                            <ul className="divide-y divide-gray-100">
+                                {relatedPosts.map((related) => (
+                                    <li key={related.slug}>
+                                        <Link
+                                            href={`/contents/${related.slug}`}
+                                            className="flex min-h-11 items-center py-3 text-sm font-medium text-gray-700 hover:underline"
+                                        >
+                                            {related.title}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+                    )}
 
                     <div className="mt-6 flex justify-center">
                         <Link

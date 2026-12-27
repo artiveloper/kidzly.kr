@@ -5,6 +5,7 @@ import { daycarePrefetch } from '@/domain/daycare/server'
 import { DEFAULT_BOUNDS } from '@/domain/daycare'
 import { HydrationBoundary } from '@/components/providers/ReactQueryProvider'
 import DaycareMap from '@/components/daycare/common/DaycareMap'
+import Header from '@/components/common/Header'
 import PromoToast from '@/components/common/PromoToast'
 import { getAllPosts } from '@/lib/blog'
 
@@ -50,7 +51,7 @@ export default async function MapPage() {
             <div className="daum-wm-title hidden">{TITLE}</div>
             <div className="daum-wm-content hidden">{DESCRIPTION}</div>
             <h1 className="sr-only">어린이집 찾기</h1>
-            <Suspense>
+            <Suspense fallback={<Header />}>
                 <DaycareMap promoPosts={promoPosts} latestPosts={latestPosts} />
             </Suspense>
             <PromoToast latestPost={promoPosts[0]} />

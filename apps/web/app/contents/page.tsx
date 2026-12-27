@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { getAllPosts } from '@/lib/blog'
 import { buildBreadcrumbJsonLd } from '@/lib/structured-data/breadcrumb'
 import ContentList from '@/components/content/ContentList'
-import ContentListSkeleton from '@/components/content/ContentListSkeleton'
+import ContentListCards from '@/components/content/ContentListCards'
 import Header from '@/components/common/Header'
 import Footer from '@/components/common/Footer'
 
@@ -48,7 +48,12 @@ export default function ContentListPage() {
                 </div>
 
                 <div className="max-w-2xl mx-auto px-4 pb-12 pt-6">
-                    <Suspense fallback={<ContentListSkeleton />}>
+                    {/* URL 필터가 준비되기 전에도 전체 글을 탐색할 수 있도록 초기 HTML에 목록을 제공한다. */}
+                    <Suspense fallback={
+                        <div className="pt-16">
+                            <ContentListCards posts={posts} />
+                        </div>
+                    }>
                         <ContentList posts={posts} />
                     </Suspense>
                 </div>

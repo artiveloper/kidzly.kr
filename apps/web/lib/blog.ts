@@ -14,6 +14,16 @@ export function getLatestPosts(count: number): BlogPostMeta[] {
     return getAllPosts().slice(0, count)
 }
 
+export function getRelatedPosts(post: BlogPost): BlogPostMeta[] {
+    const sharedTags = (candidate: BlogPostMeta) =>
+        candidate.tags.filter((tag) => post.tags.includes(tag)).length
+
+    return getAllPosts()
+        .filter((candidate) => candidate.slug !== post.slug && candidate.category === post.category)
+        .sort((a, b) => sharedTags(b) - sharedTags(a))
+        .slice(0, 3)
+}
+
 export function getPost(slug: string): BlogPost | null {
     // URLs arrive percent-encoded; macOS filenames are NFD — match velite's NFC slug
     const normalizedSlug = decodeURIComponent(slug).normalize('NFC')
