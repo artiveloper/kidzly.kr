@@ -53,7 +53,7 @@ export default function RegionDaycareList({ sigunguCode }: Props) {
                             전체 {totalCount}개 중 {data.items.length}개를 보여드려요.
                         </p>
                     )}
-                    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <ul className="grid grid-cols-1 gap-2">
                         {items.map((item) => (
                             <li key={item.id}>
                                 <Link

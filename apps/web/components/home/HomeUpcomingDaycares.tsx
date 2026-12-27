@@ -10,7 +10,7 @@ export default async function HomeUpcomingDaycares() {
     }
 
     return (
-        <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {upcomingDaycares.map((item) => (
                 <li key={item.id}>
                     <UpcomingDaycareItem item={item} />

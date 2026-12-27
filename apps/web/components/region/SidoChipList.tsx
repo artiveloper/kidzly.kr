@@ -13,8 +13,9 @@ import Link from 'next/link'
 import { cn } from '@workspace/ui/lib/utils'
 import { buildRegionPath, getSidoShort, sortSido } from '@/domain/region'
 import type { SigunguEntry } from '@/domain/region'
-import SidoFilterChips, { type SidoChipItem } from '@/components/common/SidoFilterChips'
+import Image from 'next/image'
 import DaycareFilters from '@/components/daycare/list/filters/DaycareFilters'
+import { landmarks } from './landmarks'
 
 type Props = {
     sigunguBySido: Record<string, SigunguEntry[]>
@@ -46,15 +47,34 @@ export default function SidoChipList({ sigunguBySido, selectedSido, selectedEntr
     if (!selectedSido) {
         // 시도 목록도 sigungus에서 온 sigunguBySido에서 파생한다 — 추가 조회 없이
         // DB를 진실 소스로 쓰고, 노출 순서만 SIDO_SHORT 키 순서(행정 순)를 따른다
-        const sidoItems: SidoChipItem[] = sortSido(Object.keys(sigunguBySido)).map((name) => ({
-            key: name,
-            label: getSidoShort(name),
-            href: regionHref(filterQuery, name),
-        }))
         return (
-            <div className="flex flex-wrap gap-2">
-                <SidoFilterChips items={sidoItems} activeKey={undefined} />
-            </div>
+            <nav aria-label="시도 선택" className="grid grid-cols-[repeat(4,minmax(0,4.5rem))] justify-between gap-x-2 gap-y-5">
+                {sortSido(Object.keys(sigunguBySido)).map((name) => {
+                    const label = getSidoShort(name)
+                    const icon = landmarks[label]
+                    return (
+                        <Link
+                            key={name}
+                            href={regionHref(filterQuery, name)}
+                            className="group flex min-h-11 flex-col items-center gap-2 rounded-xl text-sm font-semibold text-gray-800 hover:text-emerald-700 focus-visible:outline-emerald-700"
+                        >
+                            {icon && (
+                                <span className="aspect-square w-full rounded-[20px] bg-sky-50 p-2 transition-colors group-hover:bg-emerald-100 group-active:bg-emerald-100">
+                                    <Image
+                                        src={`/regions/${icon}.webp`}
+                                        alt=""
+                                        width={56}
+                                        height={56}
+                                        unoptimized
+                                        className="size-full object-contain"
+                                    />
+                                </span>
+                            )}
+                            {label}
+                        </Link>
+                    )
+                })}
+            </nav>
         )
     }
 

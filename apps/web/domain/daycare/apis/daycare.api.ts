@@ -383,29 +383,36 @@ export async function fetchDaycareRankingOldest(limit = 10, sido?: string): Prom
  * 오픈 예정 어린이집 조회 — certified_date(인가일자)가 오늘(KST) 이후인 건을 인가일 임박 순으로 반환.
  * 공공데이터 특성상 인가일자가 미래로 등록된 경우가 있어(개원 예정), "최근 등록"과 별개로 다룬다.
  */
-export async function fetchDaycareRankingUpcoming(limit = 10, sido?: string): Promise<DaycareRecentItem[]> {
+export async function fetchDaycareRankingUpcoming(limit: number | 'all' = 10): Promise<DaycareRecentItem[]> {
     const supabase = createSupabaseClient();
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
 
-    let req = supabase
-        .from('daycares')
-        .select(RANKING_COLUMNS)
-        .eq('status', '정상')
-        .not('certified_date', 'is', null)
-        .gte('certified_date', today)
-        .order('certified_date', { ascending: true });
+    const pageSize = limit === 'all' ? 100 : limit;
+    const items: DaycareRecentItem[] = [];
 
-    if (sido) req = req.eq('sido_name', sido);
+    do {
+        const { data, error } = await supabase
+            .from('daycares')
+            .select(RANKING_COLUMNS)
+            .eq('status', '정상')
+            .not('certified_date', 'is', null)
+            .gte('certified_date', today)
+            .order('certified_date', { ascending: true })
+            .order('daycare_code', { ascending: true })
+            .range(items.length, items.length + pageSize - 1);
 
-    const { data, error } = await req.limit(limit);
+        if (error) {
+            console.error('[fetchDaycareRankingUpcoming]', error.message);
+            throw new Error(error.message);
+        }
 
-    if (error) {
-        console.error('[fetchDaycareRankingUpcoming]', error.message);
-        throw new Error(error.message);
-    }
+        for (const row of data) {
+            items.push(toDaycareRecentItem(row, items.length + 1));
+        }
+        if (data.length < pageSize) break;
+    } while (limit === 'all');
 
-    // Supabase JS가 string-typed select에서 열을 추론하지 못하므로 DaycareRankingRow(Pick)로 단언
-    return (data ?? []).map((row, i) => toDaycareRecentItem(row as DaycareRankingRow, i + 1));
+    return items;
 }
 
 export async function fetchDaycareRankingCapacity(limit = 10, sido?: string): Promise<DaycareCapacityItem[]> {

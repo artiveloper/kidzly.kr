@@ -1,7 +1,7 @@
 // /daycares 라우트 계열(지역별·인허가예정)이 공유하는 페이지 골격 — 제목·탭 바·본문 컨테이너
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { cn } from '@workspace/ui/lib/utils'
+import { Badge } from '@workspace/ui/components/badge'
 import Header from '@/components/common/Header'
 import Footer from '@/components/common/Footer'
 
@@ -16,45 +16,36 @@ export type DaycaresTab = (typeof TABS)[number]['key']
 type Props = {
     activeTab: DaycaresTab
     heading: string
-    description: string
     /** 구조화 데이터·다음 웹마스터도구용 숨김 마크업 — 기존 DOM 위치를 지키려고 최상단에 둔다 */
     seo: ReactNode
     children: ReactNode
 }
 
-export default function DaycaresShell({ activeTab, heading, description, seo, children }: Props) {
+export default function DaycaresShell({ activeTab, heading, seo, children }: Props) {
     return (
         <div className="min-h-screen bg-white">
             {seo}
             <Header />
 
             <main className="pt-14">
-                <div className="bg-white border-b border-gray-100">
-                    <div className="mx-auto max-w-2xl px-4 pt-7 pb-6">
-                        <h1 className="mb-1 text-xl font-bold text-gray-900">{heading}</h1>
-                        <p className="text-sm text-gray-400">{description}</p>
-                    </div>
-                </div>
+                <h1 className="mx-auto max-w-2xl px-4 pt-7 text-xl font-bold text-gray-900 sm:px-5">{heading}</h1>
 
-                <div className="mx-auto max-w-2xl px-4 flex gap-1">
+                <nav aria-label="어린이집 목록" className="mx-auto flex w-full max-w-2xl flex-wrap justify-start gap-2 px-4 pt-2 sm:px-5">
                     {TABS.map((tab) => (
                         <Link
                             key={tab.key}
                             href={tab.href}
                             aria-current={activeTab === tab.key ? 'page' : undefined}
-                            className={cn(
-                                'px-4 py-2.5 text-base md:text-lg font-bold border-b-2 transition-colors',
-                                activeTab === tab.key
-                                    ? 'border-emerald-600 text-emerald-700'
-                                    : 'border-transparent text-gray-400 hover:text-gray-600',
-                            )}
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded"
                         >
-                            {tab.label}
+                            <Badge variant={activeTab === tab.key ? 'default' : 'outline'} className="h-8 px-4 text-base">
+                                {tab.label}
+                            </Badge>
                         </Link>
                     ))}
-                </div>
+                </nav>
 
-                <div className="mx-auto max-w-2xl px-4 pt-6 pb-12">{children}</div>
+                <div className="mx-auto max-w-2xl px-4 sm:px-5 pt-3 pb-12">{children}</div>
             </main>
 
             <Footer />

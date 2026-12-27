@@ -35,7 +35,6 @@ export const revalidate = 86400
 // 쿼리 파라미터(?arcode=)를 쓰던 시절에는 세 값이 전 지역 동일해 구글이 전부 /daycares 하나로
 // 합쳐버렸고, 250여 개 지역 페이지가 통째로 색인에서 빠져 있었다.
 type RegionStrings = {
-    location: string
     heading: string
     title: string
     description: string
@@ -47,7 +46,6 @@ function buildSidoStrings(sido: string): RegionStrings {
     const path = buildRegionPath(sido)
 
     return {
-        location,
         heading: `${location} 어린이집`,
         title: `${location} 어린이집 | 시군구별 목록 - 키즐리`,
         description: `${location}의 시·군·구를 선택해 어린이집 목록을 확인하세요. 국공립·민간·가정 유형과 연령·지원서비스로 걸러 비교할 수 있습니다.`,
@@ -61,7 +59,6 @@ function buildSigunguStrings(entry: SigunguEntry): RegionStrings {
     const path = buildRegionPath(entry.sido, entry.sigungu)
 
     return {
-        location,
         heading: `${location} 어린이집`,
         title: `${location} 어린이집 | 국공립·민간·가정 목록 - 키즐리`,
         description: `${location}에 있는 어린이집을 유형·연령·지원서비스로 걸러 확인하세요. 정원과 현원, 주소까지 한 화면에서 비교할 수 있습니다.`,
@@ -190,11 +187,6 @@ export default async function DaycaresPage({ params, searchParams }: Props) {
         <DaycaresShell
             activeTab="region"
             heading={region ? region.heading : '어린이집 목록'}
-            description={
-                region
-                    ? `${region.location} 지역의 국공립·민간·가정 어린이집을 한 번에 확인하세요.`
-                    : '지역별로 찾아보거나, 곧 인허가될 어린이집을 미리 확인하세요.'
-            }
             seo={
                 <>
                     <script

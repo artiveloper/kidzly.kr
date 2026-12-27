@@ -1,0 +1,21 @@
+// 시도별 지역 선택과 인허가예정 목록에서 공유하는 랜드마크 파일명
+export const landmarks: Record<string, string> = {
+    서울: 'seoul',
+    부산: 'busan',
+    대구: 'daegu',
+    인천: 'incheon',
+    대전: 'daejeon',
+    울산: 'ulsan',
+    세종: 'sejong',
+    경기: 'gyeonggi',
+    강원: 'gangwon',
+    충북: 'chungbuk',
+    충남: 'chungnam',
+    전북: 'jeonbuk',
+    전남광주: 'mudeung',
+    광주: 'mudeung',
+    전남: 'jeonnam',
+    경북: 'gyeongbuk',
+    경남: 'gyeongnam',
+    제주: 'jeju',
+}

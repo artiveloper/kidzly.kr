@@ -3,20 +3,16 @@ const PLACEHOLDER_COUNT = 8
 
 export default function HomeUpcomingDaycaresSkeleton() {
     return (
-        <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {Array.from({ length: PLACEHOLDER_COUNT }).map((_, i) => (
-                <li
-                    key={i}
-                    className="flex items-center gap-3 p-3 md:p-4 rounded-xl border border-gray-100 bg-gray-50 animate-pulse"
-                >
-                    <div className="flex-1 min-w-0 space-y-1.5">
-                        <div className="h-4 w-32 rounded bg-gray-200" />
-                        <div className="h-4 w-40 rounded bg-gray-200" />
+                <li key={i} className="animate-pulse rounded-2xl border border-gray-200 bg-white p-4">
+                    <div className="flex h-6 items-center justify-between">
+                        <div className="h-5 w-32 rounded bg-gray-200" />
+                        <div className="h-5 w-12 rounded bg-gray-200" />
                     </div>
-                    <div className="shrink-0 space-y-1.5">
-                        <div className="h-2.5 w-16 rounded bg-gray-200 ml-auto" />
-                        <div className="h-3.5 w-20 rounded bg-gray-200 ml-auto" />
-                    </div>
+                    <div className="mt-1 h-5 w-full rounded bg-gray-200" />
+                    <div className="mt-1 h-4 w-1/2 rounded bg-gray-200" />
+                    <div className="mt-2 h-5 w-40 rounded bg-gray-200" />
                 </li>
             ))}
         </ol>
