@@ -39,7 +39,7 @@ export default function ContentListPage() {
             <main className="pt-14">
                 {/* 페이지 소개 */}
                 <div className="bg-white border-b border-gray-100">
-                    <div className="max-w-2xl mx-auto px-4 pt-7 pb-6">
+                    <div className="max-w-2xl mx-auto px-4 sm:px-5 pt-7 pb-6">
                         <h1 className="text-xl font-bold text-gray-900 mb-1">콘텐츠</h1>
                         <p className="text-sm text-gray-400">
                             어린이집 부모를 위한 육아 정보·지원금 가이드·보육 꿀팁
@@ -47,7 +47,7 @@ export default function ContentListPage() {
                     </div>
                 </div>
 
-                <div className="max-w-2xl mx-auto px-4 pb-12 pt-6">
+                <div className="max-w-2xl mx-auto px-4 sm:px-5 pb-12 pt-6">
                     {/* URL 필터가 준비되기 전에도 전체 글을 탐색할 수 있도록 초기 HTML에 목록을 제공한다. */}
                     <Suspense fallback={
                         <div className="pt-16">

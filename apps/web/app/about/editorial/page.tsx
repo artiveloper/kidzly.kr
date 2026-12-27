@@ -103,7 +103,7 @@ export default function EditorialPolicyPage() {
 
             <main className="pt-14">
                 <section className="pt-12 pb-12 bg-emerald-50">
-                    <div className="max-w-2xl mx-auto px-4">
+                    <div className="max-w-2xl mx-auto px-4 sm:px-5">
                         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-100 rounded-full px-3 py-1 mb-5">
                             <FileText size={11} />
                             편집·검증 정책
@@ -121,7 +121,7 @@ export default function EditorialPolicyPage() {
                     </div>
                 </section>
 
-                <div className="max-w-2xl mx-auto px-4">
+                <div className="max-w-2xl mx-auto px-4 sm:px-5">
                     <Section label="Who" title="키즐리를 만든 사람이 직접 씁니다">
                         <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                             <p>

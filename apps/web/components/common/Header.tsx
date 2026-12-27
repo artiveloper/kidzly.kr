@@ -22,7 +22,7 @@ export default function Header({ mobileCenter, hideBottomNav = false }: HeaderPr
     return (
         <>
             <header
-                className={`fixed top-0 left-0 right-0 z-50 h-14 bg-white border-b border-gray-200 grid items-center px-4 ${
+                className={`fixed top-0 left-0 right-0 z-50 h-14 bg-white border-b border-gray-200 grid items-center px-4 ${pathname === '/map' ? '' : 'sm:px-[max(1.25rem,calc(50%_-_19.75rem))]'} ${
                     // grid-cols-3은 균등 3등분(minmax(0,1fr))이라 좁은 화면에서 가운데 요소가 잘린다.
                     // mobileCenter가 있을 때만 가운데를 남는 공간 전체로 넓힌다.
                     mobileCenter ? 'grid-cols-[auto_1fr_auto] sm:grid-cols-3' : 'grid-cols-3'

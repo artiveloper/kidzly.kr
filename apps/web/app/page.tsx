@@ -155,7 +155,7 @@ export default async function Page() {
             <main className="pt-14">
                 {/* 히어로 — md 이상은 데스크톱 와이드 레이아웃(검색 전체너비 + 3열 바로가기 그리드) */}
                 <section className="pt-12 pb-14 md:pt-20 md:pb-20 bg-gray-50">
-                    <div className="max-w-lg md:max-w-5xl mx-auto px-5 text-center">
+                    <div className="max-w-2xl mx-auto px-4 sm:px-5 text-center">
                         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 bg-gray-100 rounded-full px-3 py-1 mb-5">
                             <MapPin size={11} />
                             전국 어린이집 데이터 기반
@@ -218,7 +218,7 @@ export default async function Page() {
                     </div>
                 </section>
 
-                <div className="max-w-2xl mx-auto px-5">
+                <div className="max-w-2xl mx-auto px-4 sm:px-5">
                     {/* 통계 */}
                     <section className="py-10 md:py-14 border-b border-gray-100">
                         <div className="grid grid-cols-3 gap-3 md:gap-8">

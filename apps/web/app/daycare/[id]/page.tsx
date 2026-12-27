@@ -89,7 +89,7 @@ export default async function Page({ params }: Props) {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <div className="mx-auto max-w-2xl bg-white shadow-sm">
+            <div className="mx-auto max-w-2xl bg-white px-1 shadow-sm sm:px-2">
                 <Suspense fallback={<DaycareDetailLoading />}>
                     <DaycareDetailSSR id={id} />
                 </Suspense>

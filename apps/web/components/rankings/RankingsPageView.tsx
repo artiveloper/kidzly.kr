@@ -114,7 +114,7 @@ export default async function RankingsPageView({ sido }: Props) {
             <main className="pt-14">
                 {/* 페이지 소개 */}
                 <div className="bg-white border-b border-gray-100">
-                    <div className="max-w-2xl mx-auto px-4 pt-7 pb-6">
+                    <div className="max-w-2xl mx-auto px-4 sm:px-5 pt-7 pb-6">
                         <h1 className="mb-1 text-xl font-bold text-gray-900">
                             {regionLabel} 어린이집 랭킹
                         </h1>
@@ -145,7 +145,7 @@ export default async function RankingsPageView({ sido }: Props) {
                 </div>
 
                 <HydrationBoundary state={state}>
-                    <div className="max-w-2xl mx-auto px-4 pb-12 space-y-10 pt-6">
+                    <div className="max-w-2xl mx-auto px-4 sm:px-5 pb-12 space-y-10 pt-6">
                         <SidoFilter sido={sido} />
                         <Suspense fallback={<RankingsListsSkeleton />}>
                             <RankingsLists sido={sido} />

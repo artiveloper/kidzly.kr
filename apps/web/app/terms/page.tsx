@@ -34,14 +34,14 @@ function Section({ number, title, children }: SectionProps) {
 export default function TermsPage() {
     return (
         <div className="min-h-screen bg-white">
-            <header className="fixed top-0 left-0 right-0 z-50 h-14 bg-white border-b border-gray-200 flex items-center px-4">
+            <header className="fixed top-0 left-0 right-0 z-50 h-14 bg-white border-b border-gray-200 flex items-center px-4 sm:px-[max(1.25rem,calc(50%_-_19.75rem))]">
                 <Link href="/" className="flex min-h-11 items-center">
                     <Image src="/logo-v2.png" alt="키즐리" width={62} height={13} priority />
                 </Link>
             </header>
 
             <main className="pt-14">
-                <div className="max-w-2xl mx-auto px-4">
+                <div className="max-w-2xl mx-auto px-4 sm:px-5">
                     <div className="pt-10 pb-4">
                         <h1 className="text-xl font-bold text-gray-900 mb-1">이용약관</h1>
                         <p className="text-xs text-gray-400">시행일: {LAST_UPDATED}</p>

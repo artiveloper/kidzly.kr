@@ -71,7 +71,7 @@ export default async function BlogPostPage({ params }: Props) {
             <ViewTracker uuid={post.uuid} />
 
             <main className="pt-14">
-                <article className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+                <article className="mx-auto max-w-2xl px-4 sm:px-5 py-8">
                     <div className="mb-2 flex flex-wrap items-center gap-3 text-sm text-gray-400">
                         <span className="font-medium text-blue-600">{post.category}</span>
                         <time dateTime={post.updatedAt ?? post.publishedAt}>
@@ -130,9 +130,9 @@ export default async function BlogPostPage({ params }: Props) {
                     </div>
 
                     {/* 쿠팡 파트너스 — 본문을 끊지 않도록 글이 끝난 뒤에 둔다.
-                        624 = max-w-2xl(672) − sm:px-6 좌우(48) */}
+                        632 = max-w-2xl(672) − sm:px-5 좌우(40) */}
                     <div className="mt-8 border-t border-gray-100 pt-8">
-                        <CoupangBanner desktopWidth={624} />
+                        <CoupangBanner desktopWidth={632} />
                     </div>
 
                     <div className="mt-8 border-t border-gray-100 pt-6">
