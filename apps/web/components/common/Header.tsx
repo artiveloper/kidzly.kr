@@ -45,8 +45,8 @@ export default function Header({ mobileCenter, hideBottomNav = false }: HeaderPr
                         size="sm"
                         className={
                             isActive('/map')
-                                ? 'text-gray-900 font-bold underline underline-offset-4'
-                                : 'text-gray-600 font-semibold'
+                                ? 'text-gray-900 font-bold'
+                                : 'text-gray-500 font-semibold'
                         }
                     >
                         <Link href="/map">지도</Link>
@@ -57,8 +57,8 @@ export default function Header({ mobileCenter, hideBottomNav = false }: HeaderPr
                         size="sm"
                         className={
                             isActive('/daycares')
-                                ? 'text-gray-900 font-bold underline underline-offset-4'
-                                : 'text-gray-600 font-semibold'
+                                ? 'text-gray-900 font-bold'
+                                : 'text-gray-500 font-semibold'
                         }
                     >
                         <Link href="/daycares">어린이집 찾기</Link>
@@ -69,8 +69,8 @@ export default function Header({ mobileCenter, hideBottomNav = false }: HeaderPr
                         size="sm"
                         className={
                             isActive('/rankings')
-                                ? 'text-gray-900 font-bold underline underline-offset-4'
-                                : 'text-gray-600 font-semibold'
+                                ? 'text-gray-900 font-bold'
+                                : 'text-gray-500 font-semibold'
                         }
                     >
                         <Link href="/rankings">랭킹</Link>
@@ -81,8 +81,8 @@ export default function Header({ mobileCenter, hideBottomNav = false }: HeaderPr
                         size="sm"
                         className={
                             isActive('/contents')
-                                ? 'text-gray-900 font-bold underline underline-offset-4'
-                                : 'text-gray-600 font-semibold'
+                                ? 'text-gray-900 font-bold'
+                                : 'text-gray-500 font-semibold'
                         }
                     >
                         <Link href="/contents">콘텐츠</Link>
