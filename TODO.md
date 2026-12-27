@@ -1,64 +1,38 @@
-# TODO — 지역별 어린이집 목록 kidsinfo 스타일 강화
+# 키즐리 전면 개편안
 
-> 참고: [kidsinfo.kr/nurseries](https://kidsinfo.kr/nurseries/) · [시군구 예시](https://kidsinfo.kr/nurseries/seoul/eunpyeonggu/)
-> 두 저장소에 걸친 작업이다 — Phase 1은 `kidzly-sync`, Phase 2는 `kidzly.kr`.
+부모가 생활권 안에서 어린이집 후보를 찾고, 각 시설의 정보를 확인해 방문할 곳을 좁히는 과정을 중심으로 개편한다.
 
-## 배경 / 왜
-지역별 어린이집 목록을 kidsinfo.kr 스타일로 강화한다. 채택 확정한 두 가지다.
-1. **계층별 SEO 요약 문단** — 인덱스/시도/시군구 각 페이지에 곳수·유형분포·정원/현원·통학차량을 문장으로 서술한다. 현재 지역 페이지는 목록만 있고 크롤 가능한 서술 텍스트가 없어 SEO상 약하다.
-2. **지역 곳수 노출** — 지역 네비에 곳수를 표기하고, 제목에도 곳수를 넣는다.
+## 01. 랭킹을 주요 메뉴에서 제외할지 결정하기
 
-**제외 확정:** 전체 목록 정적 SSR(무한스크롤+필터 유지), 영문 슬러그(한글 경로 유지).
+**제안 단계.** 홈과 주요 메뉴에서 랭킹을 빼고 지도 검색과 지역별 목록을 우선한다. 기존 URL의 폐지는 별도로 판단한다.
 
-## 집계 소싱 결정 — kidzly-sync `region_stats` 머티리얼라이즈드 뷰
-데이터는 **하루 1회(동기화 주기)만** 변하므로 런타임 집계 대신 사전 계산이 정답이다.
-- 실측: 필터 없는 전체 count 337ms인데, `status=정상 AND sido_name=경기도` 콜드 count는 **3,038ms**(웜 250ms)다. 병렬 16개 동시 실행 시 간헐 HTTP 500이 났다.
-- 원인: 현재 `daycares` 인덱스는 `idx_daycares_status`, `idx_daycares_sigungu_code`뿐이고 **`sido_name`/`(status, sido_name)` 복합 인덱스가 없다**.
-- MV는 곳수뿐 아니라 유형분포·정원합·현원합·통학차량수까지 계층별로 미리 담는다. 웹은 작은 인덱스 조회 한 번으로 요약 문단과 곳수를 모두 얻고, 런타임 스캔·타임아웃·콜드스타트가 사라진다.
+### 판단 근거
 
-## 실측 검증 기준값 (은평구, status='정상')
-| 지표 | 값 |
-|------|-----|
-| 총 곳수 | 166 |
-| 국공립 / 민간 / 가정 | 94 / 36 / 27 |
-| 법인·단체등 / 직장 / 협동 | 4 / 4 / 1 |
-| 정원 합 | 8,486 |
-| 현원 합 | 5,647 |
-| 통학차량 운영 | 32 |
+- 현재 전국·시도별 랭킹은 입소 대기 인원, 정원 규모, 운영 기간을 기준으로 순위를 보여준다. 대기 인원이 많다고 보육 품질이 높거나 우리 아이의 입소 가능성이 큰 것은 아니다.
+- 부모가 후보를 비교할 때는 같은 생활권에 있는 시설의 정원과 대기 현황을 함께 볼 수 있는지가 더 중요하다는 가설을 검증한다.
+- [Google 검색 기술 요건](https://developers.google.com/search/docs/essentials/technical)에 랭킹 페이지는 필수 항목으로 명시돼 있지 않다. 기존 페이지의 검색 유입과 이용 실적은 아직 확인하지 않았다.
 
----
+### 실행 순서와 검증
 
-## Phase 1 — kidzly-sync
-> `apps/sync/AGENTS.md`와 `database/README.md`를 따른다. 아래 Flyway 버전은 이전 계획이며 실제 변경은 Alembic 리비전으로 작성한다.
+- [x] 전국과 시도별 랭킹의 표시 항목, 홈·내비게이션 연결, 사이트맵 수록 여부를 코드에서 확인했다.
+- [ ] 변경 전 최근 90일간 Search Console에서 `/rankings`와 `/rankings/[sido]`의 검색어와 클릭 수를 구분해 확인한다. 이용 로그가 있으면 랭킹에서 어린이집 상세로 이동한 비율을 지역 목록과 비교한다.
+- [ ] 모바일 홈과 하단 메뉴에서 랭킹을 뺀 시안을 만든다. 부모가 동네를 선택하고 두 시설의 정원과 대기 정보를 찾아 비교할 수 있는지 확인한다.
+- [ ] 검색 유입이나 상세 탐색에 기여하는 페이지는 유지한다. 두 지표 모두 기여가 작으면 폐지를 검토한다. 측정 자료가 없으면 URL 판단을 보류한다.
+- [ ] 폐지 시 같은 정보를 제공하는 대체 페이지가 있으면 영구 이동하고, 없으면 404 또는 410을 반환한다. 홈 문구·FAQ, 내부 링크, 기존 리다이렉트와 사이트맵을 점검하고 전국·시도별 대표 URL의 응답을 확인한다.
 
-- [ ] `V13__create_region_stats.sql` — `MATERIALIZED VIEW region_stats`
-  - `status='정상'`만 집계. `GROUP BY GROUPING SETS ((sido_name), (sido_name, sigungu_code, sigungu_name))`로 시도·시군구 2계층을 한 뷰에 담는다.
-  - 컬럼: `grain`(`'sido'|'sigungu'`), `sido_name`, `sigungu_code`(시도행 NULL), `sigungu_name`(시도행 NULL), `total_count`, `capacity_sum`, `current_child_sum`, `vehicle_count`, `type_counts jsonb`(예: `{"국공립":94,"민간":36,...}`).
-  - `REFRESH ... CONCURRENTLY`를 쓰려면 **UNIQUE INDEX**가 필요하다: `(sido_name, coalesce(sigungu_code, ''))`.
-  - `grant select on region_stats to anon;`
-- [ ] 동기화 usecase의 daycares upsert 완료 지점 끝에 `REFRESH MATERIALIZED VIEW CONCURRENTLY region_stats` 호출 추가.
-- [ ] 로컬 검증: 시도행 16 + 시군구행 약 277, 은평구 행이 위 기준값과 일치하는지 확인.
+## 02. 모바일 중심 레이아웃을 ‘어린이집 찾기’부터 적용하기
 
-## Phase 2 — kidzly.kr (web)
-> AGENTS.md 도메인 구조 준수. 4공백, Server Component 우선, 날짜/포맷은 `lib/format.ts`.
+**첫 적용 범위는 `/daycares`의 전국·시도·시군구 목록이다.** 지역 선택, 필터, 결과 카드가 한 화면에 있어 공통 레이아웃과 정보 밀도를 함께 검증할 수 있다.
 
-- [ ] `apps/web/domain/region-stats/`(신규) 또는 `domain/region` 확장
-  - `types/index.ts`: `RegionStat { total, capacitySum, currentChildSum, vehicleCount, typeCounts }`
-  - `apis/region-stats.api.ts`: `fetchSidoStats()`, `fetchSigunguStats(sido)`, `fetchRegionStat(sido, sigunguCode?)` — `region_stats`에서 select. (Supabase 쿼리는 apis 레이어에서만, non-null assertion 금지)
-  - `server.ts`(`import 'server-only'`): 일 단위 캐시 래핑(`createCachedServerClient` 또는 `unstable_cache`, revalidate ≈ 86400)
-- [ ] `components/region/RegionSummary.tsx`(신규, Server Component) — 계층별 요약 문단 + 통계 카드
-  - 인덱스: 전국 총합 + 시도 카드 곳수
-  - 시도: 시도 요약 + 최다 시군구 + 시군구 곳수
-  - 시군구: 유형분포·정원·현원·통학차량 문단 + 통계 카드
-- [ ] `app/daycares/[[...region]]/page.tsx`: 통계 fetch 후 `RegionSummary` 렌더, 필요 시 title/description에 곳수 반영
-- [ ] 곳수 UI 배치: `SidoChipList.tsx` / `SidoFilterChips.tsx`에 곳수 노출
-- [ ] (선택) 구조화 데이터: 지역 목록에 `ItemList`/`Dataset` 검토
+### 공통 기준
 
-## 오픈 결정 (Phase 2 착수 전 확정)
-- **곳수 노출 UI:** 기존 칩에 곳수 배지 추가 vs kidsinfo식 카드 그리드로 재구성.
-- 시도 페이지 요약에 유형분포 문단까지 넣을지(상세도).
-- 페이지 제목에 곳수 포함 여부.
+- 지도 페이지(`/map`)는 화면 전체를 활용한다. 그 외 페이지는 본문을 가운데 정렬하고 최대 폭을 `max-w-2xl`(42rem, 기본 672px)로 통일한다.
+- 좁은 화면에서는 가용 너비를 모두 쓰고 좌우 여백은 각 16px, `sm`부터 20px로 둔다. 여백은 최대 폭에 포함한다.
+- 넓은 화면에서도 본문 폭을 유지한다. 헤더와 푸터의 배경은 화면 끝까지 펼치고 내부 콘텐츠는 본문 양쪽에 맞춘다.
 
-## 검증 방법
-- **kidzly-sync:** 마이그레이션 로컬 적용 → `select * from region_stats where sigungu_name='은평구'`가 기준값과 일치, `REFRESH ... CONCURRENTLY` 정상 동작.
-- **web:** `pnpm lint` · `pnpm typecheck` · `pnpm build` 통과. 3계층 지역 페이지 렌더 및 곳수 표시 확인, kidsinfo와 근사한 수치.
+### 적용 순서와 검증
+
+- [ ] ‘어린이집 찾기’에서 현재 지역과 결과 수, 지역 변경·필터, 어린이집 목록 순으로 배치한다. 지역 선택 후 첫 결과까지 불필요한 스크롤이 없는지 확인한다.
+- [ ] 카드와 로딩 화면을 단일 열로 맞춘다. 기존 2열 전환 구간인 640px에서도 긴 시설명과 주소, 인원 정보를 읽기 편한지 비교한다.
+- [ ] 320·390·640·1440px에서 가로 넘침, 44px 이상 터치 영역, 하단 메뉴와 마지막 카드의 겹침을 확인한다. 상세에서 돌아왔을 때 선택 지역과 필터가 유지되는지 검증한다.
+- [ ] 검증한 기준을 홈·상세·콘텐츠와 공통 헤더·푸터로 확장한다. 지도는 기존 화면 폭과 조작 영역을 유지하는지 확인한다.
