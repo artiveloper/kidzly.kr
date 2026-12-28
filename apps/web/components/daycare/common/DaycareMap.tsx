@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, useMemo, useRef, useEffect, Suspense } from 'react';
+import { flushSync } from 'react-dom';
 import { useRouter, usePathname } from 'next/navigation';
 import { parseAsFloat, parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import type { MapBounds } from '@/domain/daycare';
 import { DEFAULT_BOUNDS, useDaycaresInBounds, daycareFilterParsers } from '@/domain/daycare';
 import type { BlogPostMeta } from '@/lib/blog';
 import { useDebounce } from '@/hooks/useDebounce';
-import { X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import Header from '@/components/common/Header';
 import ListPanel from '../list/ListPanel';
@@ -166,6 +167,19 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
         else router.push(href, { scroll: false });
     };
 
+    const searchInputRef = useRef<HTMLInputElement>(null);
+    const searchTriggerRef = useRef<HTMLButtonElement>(null);
+
+    const openListSearch = () => {
+        flushSync(() => setIsListOpen(true));
+        searchInputRef.current?.focus({ preventScroll: true });
+    };
+
+    const closeListSearch = () => {
+        setIsListOpen(false);
+        searchTriggerRef.current?.focus({ preventScroll: true });
+    };
+
     const handleOpenList = () => {
         setIsListOpen(true);
     };
@@ -281,24 +295,36 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
 
     return (
         <div className="flex flex-col h-dvh overflow-hidden">
-            {/* 모바일은 지도 위 공간이 좁아 헤더 가운데(내비게이션이 안 쓰는 자리)에 넣는다 */}
             <Header
                 mapLayout
                 hideBottomNav={isMobile && (isListOpen || !!activeDaycareId)}
-                mobileCenter={
+                mobileContent={
                     MAP_LAYER_TABS_ENABLED ? (
                         <MapLayerToggle
                             layer={layer}
                             onChange={handleLayerChange}
                             listClassName="border border-gray-200 bg-gray-100 p-0.5"
                         />
-                    ) : undefined
+                    ) : (
+                        <button
+                            ref={searchTriggerRef}
+                            type="button"
+                            aria-label="어린이집 이름, 주소로 검색"
+                            aria-expanded={isListOpen}
+                            aria-controls="mobile-map-list"
+                            onClick={openListSearch}
+                            className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-left text-sm text-gray-700 shadow-sm"
+                        >
+                            <Search size={18} className="shrink-0" aria-hidden="true" />
+                            <span className="truncate">{searchQuery || '어린이집 이름, 주소로 검색'}</span>
+                        </button>
+                    )
                 }
             />
 
             {/* 모바일은 지도가 하단 탭 바 위에서 끝난다. 오버레이로 탭 바가 숨어도 지도 크기는 유지해
                 bounds가 바뀌어 목록이 다시 조회되지 않게 한다 */}
-            <div className="flex flex-1 overflow-hidden pt-14 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0 lg:pt-0 lg:pl-18">
+            <div className="flex flex-1 overflow-hidden pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0 md:pt-14 lg:pt-0 lg:pl-18">
                 <aside className="hidden md:flex w-[360px] shrink-0 flex-col bg-white border-r border-gray-200 overflow-hidden shadow-sm z-10">
                     {isPlaceLayer ? (
                         <PlaceListPanel {...placePanelProps} />
@@ -324,7 +350,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
                 {/* isolate — 네이버 지도 로고(z-100)가 이 영역 밖의 모바일 오버레이(z-48) 위로 새지 않게 쌓임 맥락을 가둔다 */}
                 <main className="flex-1 relative isolate">
                     {(isDaycareLayer || isPlaceLayer) && (
-                        <div className="md:hidden absolute top-0 left-0 right-0 z-10 pointer-events-none">
+                        <div className="md:hidden absolute top-14 left-0 right-0 z-10 pointer-events-none">
                             <div className="pointer-events-auto">
                                 {isPlaceLayer ? <PlaceFilters /> : <DaycareFilters />}
                             </div>
@@ -334,7 +360,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
                     {MAP_LAYER_TABS_ENABLED && (
                         <div
                             className={`absolute left-1/2 z-20 hidden -translate-x-1/2 sm:block ${
-                                isPlaygroundLayer ? 'top-3' : 'top-16 md:top-3'
+                                isPlaygroundLayer ? 'top-16 md:top-3' : 'top-28 md:top-3'
                             }`}
                         >
                             <MapLayerToggle layer={layer} onChange={handleLayerChange} />
@@ -379,7 +405,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
             </div>
 
             {/* 모바일 목록 오버레이 */}
-            <div className={overlayClass(isMobile && (isListOpen || !!listDaycareId))}>
+            <div id="mobile-map-list" inert={!isMobile || !isListOpen} className={overlayClass(isMobile && isListOpen)}>
                 {isPlaceLayer ? (
                     <PlaceListPanel {...placePanelProps} onClose={() => setIsListOpen(false)} />
                 ) : isPlaygroundLayer ? (
@@ -390,7 +416,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
                 ) : (
                     <>
                         <div className={listDaycareId ? 'hidden' : 'min-h-0 flex-1'}>
-                            <ListPanel {...panelProps} onClose={() => setIsListOpen(false)} />
+                            <ListPanel {...panelProps} searchInputRef={searchInputRef} onClose={closeListSearch} />
                         </div>
                         {listDaycareId && (
                             <div className="flex-1 overflow-y-auto pb-4">

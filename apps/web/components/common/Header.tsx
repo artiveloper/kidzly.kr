@@ -9,13 +9,13 @@ import BottomNav from '@/components/common/BottomNav';
 
 type HeaderProps = {
     mapLayout?: boolean;
-    /** 모바일에서만 가운데 열에 렌더링할 요소. 데스크톱은 같은 자리를 내비게이션이 쓴다 */
-    mobileCenter?: ReactNode;
+    /** 모바일에서 로고와 가로 메뉴 대신 표시할 콘텐츠 */
+    mobileContent?: ReactNode;
     /** 모바일 하단 탭 바를 숨긴다. 화면 전체를 덮는 오버레이가 열렸을 때 쓴다 */
     hideBottomNav?: boolean;
 }
 
-export default function Header({ mapLayout = false, mobileCenter, hideBottomNav = false }: HeaderProps = {}) {
+export default function Header({ mapLayout = false, mobileContent, hideBottomNav = false }: HeaderProps = {}) {
     const pathname = usePathname();
 
     const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
@@ -23,24 +23,20 @@ export default function Header({ mapLayout = false, mobileCenter, hideBottomNav 
     return (
         <>
             <header
-                className={`fixed top-0 left-0 right-0 z-50 h-14 bg-white border-b border-gray-200 grid items-center px-4 ${mapLayout ? 'lg:hidden' : 'sm:px-[max(1.25rem,calc(50%_-_19.75rem))]'} ${
-                    // grid-cols-3은 균등 3등분(minmax(0,1fr))이라 좁은 화면에서 가운데 요소가 잘린다.
-                    // mobileCenter가 있을 때만 가운데를 남는 공간 전체로 넓힌다.
-                    mobileCenter ? 'grid-cols-[auto_1fr_auto] sm:grid-cols-3' : 'grid-cols-3'
-                }`}
+                className={`fixed top-0 left-0 right-0 z-50 h-14 bg-white border-b border-gray-200 grid grid-cols-3 items-center px-4 ${mapLayout && mobileContent ? 'max-md:border-transparent max-md:bg-transparent' : ''} ${mapLayout ? 'lg:hidden' : 'sm:px-[max(1.25rem,calc(50%_-_19.75rem))]'}`}
             >
-                <Link href="/" className="flex min-h-11 items-center justify-self-start">
+                <Link href="/" className={`min-h-11 items-center justify-self-start ${mobileContent ? 'hidden md:flex' : 'flex'}`}>
                     <Image src="/logo-v2.png" alt="키즐리" width={62} height={13} priority />
                 </Link>
 
-                {mobileCenter && (
-                    <div className="col-start-2 flex items-center justify-self-center sm:hidden">
-                        {mobileCenter}
+                {mobileContent && (
+                    <div className="col-span-3 min-w-0 md:hidden">
+                        {mobileContent}
                     </div>
                 )}
 
                 <div
-                    className={`col-start-2 hidden items-center gap-2 sm:flex ${
+                    className={`col-start-2 hidden items-center gap-2 ${mobileContent ? 'md:flex' : 'sm:flex'} ${
                         mapLayout ? 'justify-self-center' : 'col-span-2 justify-self-end'
                     }`}
                 >
