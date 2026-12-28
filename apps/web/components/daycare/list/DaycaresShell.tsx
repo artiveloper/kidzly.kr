@@ -38,7 +38,7 @@ export default function DaycaresShell({ activeTab, heading, seo, children }: Pro
                             aria-current={activeTab === tab.key ? 'page' : undefined}
                             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded"
                         >
-                            <Badge variant={activeTab === tab.key ? 'default' : 'outline'} className="h-8 px-4 text-base">
+                            <Badge variant={activeTab === tab.key ? 'default' : 'secondary'} className="h-8 px-4 text-base">
                                 {tab.label}
                             </Badge>
                         </Link>

@@ -10,7 +10,7 @@
 // 맞지 않는 지역은 404로 걸러지므로 여기서는 넘겨받은 선택 상태를 그대로 쓴다.
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { cn } from '@workspace/ui/lib/utils'
+import { Badge } from '@workspace/ui/components/badge'
 import { buildRegionPath, getSidoShort, sortSido } from '@/domain/region'
 import type { SigunguEntry } from '@/domain/region'
 import Image from 'next/image'
@@ -29,14 +29,8 @@ type Props = {
     list: ReactNode
 }
 
-function chipClass(active: boolean) {
-    return cn(
-        'inline-flex h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors',
-        active
-            ? 'border-emerald-600 bg-emerald-600 text-white'
-            : 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-400',
-    )
-}
+const chipClass = 'h-8 px-4 text-sm font-semibold'
+const chipLinkClass = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded'
 
 function regionHref(filterQuery: string, sido?: string, sigungu?: string) {
     const path = buildRegionPath(sido, sigungu)
@@ -85,8 +79,8 @@ export default function SidoChipList({ sigunguBySido, selectedSido, selectedEntr
             <div className="flex flex-wrap gap-2">
                 {/* 시군구 칩 목록은 결과가 떠 있는 동안에도 계속 보이므로, 이 링크는 기존과 같이
                     지역 세그먼트를 모두 비운 1단계(시도 칩) 화면으로 되돌린다 */}
-                <Link href={regionHref(filterQuery)} className={chipClass(false)}>
-                    ← {getSidoShort(selectedSido)}
+                <Link href={regionHref(filterQuery)} className={chipLinkClass}>
+                    <Badge variant="secondary" className={chipClass}>← {getSidoShort(selectedSido)}</Badge>
                 </Link>
                 {items.map(({ sigungu, arcode: entryArcode }) => {
                     const active = selectedEntry?.arcode === entryArcode
@@ -95,9 +89,11 @@ export default function SidoChipList({ sigunguBySido, selectedSido, selectedEntr
                             key={entryArcode}
                             href={regionHref(filterQuery, selectedSido, sigungu)}
                             aria-current={active ? 'page' : undefined}
-                            className={chipClass(active)}
+                            className={chipLinkClass}
                         >
-                            {sigungu}
+                            <Badge variant={active ? 'default' : 'secondary'} className={chipClass}>
+                                {sigungu}
+                            </Badge>
                         </Link>
                     )
                 })}
