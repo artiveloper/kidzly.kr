@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useQueryState } from 'nuqs';
 import { useDaycareRegionList, daycareFilterParsers } from '@/domain/daycare';
 import TypeBadge from '@/components/rankings/TypeBadge';
@@ -60,7 +61,7 @@ export default function RegionDaycareList({ sigunguCode }: Props) {
                             전체 {totalCount}개 중 {data.items.length}개를 보여드려요.
                         </p>
                     )}
-                    <ul className="grid grid-cols-1 gap-2">
+                    <ul className="grid grid-cols-1 gap-3">
                         {items.map((item) => (
                             <li key={item.id}>
                                 <a
@@ -72,15 +73,16 @@ export default function RegionDaycareList({ sigunguCode }: Props) {
                                             '',
                                         );
                                     }}
-                                    className="flex min-h-11 flex-col justify-center gap-1 rounded-lg border border-gray-100 bg-white px-3 py-2.5 transition-all hover:border-gray-200 hover:shadow-sm active:bg-gray-50"
+                                    className="flex min-h-11 items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition-colors hover:border-gray-400 active:bg-gray-50"
                                 >
-                                    <div className="flex min-w-0 items-center gap-1.5">
-                                        <TypeBadge typeName={item.typeName} />
-                                        <span className="truncate text-sm font-semibold text-gray-900">
-                                            {item.name}
-                                        </span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                                            <span className="text-base font-semibold break-words text-gray-900">{item.name}</span>
+                                            {item.typeName && <TypeBadge typeName={item.typeName} className="text-xs!" />}
+                                        </div>
+                                        {item.address && <p className="mt-1 text-sm break-words text-gray-600">{item.address}</p>}
                                     </div>
-                                    <p className="truncate text-xs text-gray-500">{item.address}</p>
+                                    <ChevronRight size={18} className="shrink-0 text-gray-500" aria-hidden="true" />
                                 </a>
                             </li>
                         ))}
