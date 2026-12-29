@@ -1,7 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
-  "globalEnv": ["SUPABASE_SECRET_KEY", "NAVER_MAP_CLIENT_ID", "NAVER_MAP_CLIENT_SECRET"],
+  "globalEnv": ["NODE_ENV", "SUPABASE_SECRET_KEY", "REVIEW_HASH_SECRET", "REVIEW_CLIENT_IP_HEADER", "NAVER_MAP_CLIENT_ID", "NAVER_MAP_CLIENT_SECRET"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

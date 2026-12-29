@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { runPrefetch } from '@/lib/react-query/prefetch';
 import { daycarePrefetch, fetchDaycareDetail } from '@/domain/daycare/server';
+import { prefetchPublishedReviews } from '@/domain/review/server';
 import { buildRegionPath } from '@/domain/region';
 import { fetchSigunguNames } from '@/domain/region/server';
 import { formatDate } from '@/lib/format';
@@ -65,7 +66,7 @@ export async function DaycareDetailSSR({ id }: { id: string }) {
         fetchSigunguNames(),
     ]);
 
-    const state = await runPrefetch(daycarePrefetch.detailSeed(id, daycare));
+    const state = await runPrefetch(daycarePrefetch.detailSeed(id, daycare), prefetchPublishedReviews(id));
 
     // "주변 다른 어린이집"은 상세의 좌표·시군구에 의존하므로 이후에 조회한다.
     // 보조 섹션 — 실패해도 페이지 전체를 404 처리하지 않는다.

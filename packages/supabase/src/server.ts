@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { Database } from './types';
+import type { Database, ReviewDatabase } from './types';
 
 function readEnv() {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -30,5 +30,15 @@ export function createCachedServerClient(revalidateSeconds: number) {
             fetch: (input, init) =>
                 fetch(input, { ...init, next: { revalidate: revalidateSeconds } } as CachedRequestInit),
         },
+    });
+}
+
+// 후기 쓰기에만 사용하는 서버 전용 자격 증명이다.
+export function createReviewWriter() {
+    const { url } = readEnv();
+    const key = process.env.SUPABASE_SECRET_KEY;
+    if (!key) throw new Error('SUPABASE_SECRET_KEY is not set');
+    return createClient<ReviewDatabase>(url, key, {
+        auth: { autoRefreshToken: false, persistSession: false },
     });
 }

@@ -38,15 +38,17 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
 
 function DialogContent({
   className,
+  overlayClassName,
   children,
   showCloseButton = true,
   ...props
 }: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean
+    overlayClassName?: string
+    showCloseButton?: boolean
 }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       {/*
         여닫는 연출은 animate-in/out 이 아니라 CSS 트랜지션으로 한다. base-ui 는
         data-starting-style / data-ending-style 로 전환 상태를 알려주고 트랜지션이

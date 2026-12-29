@@ -8,6 +8,7 @@ import { useDaycareDetail } from '@/domain/daycare';
 import type { BlogPostMeta } from '@/lib/blog';
 import DaycareDetailHeading from './DaycareDetailHeading';
 import DaycareDetailContent from './DaycareDetailContent';
+import DaycareReviews from './DaycareReviews';
 import DaycareNearbySection from './DaycareNearbySection';
 import DaycareNearbySectionError from './DaycareNearbySectionError';
 import DaycareNearbySectionSkeleton from './DaycareNearbySectionSkeleton';
@@ -42,6 +43,7 @@ export default function DaycareDetailView({ id, latestPosts = [], regionLink, st
         <>
             <DaycareDetailHeading detail={detail} standalone={standalone} onClose={onClose} />
             <DaycareDetailContent daycare={detail} standalone={standalone} />
+            <DaycareReviews key={id} daycareId={id} />
 
             <ErrorBoundary fallback={<DaycareNearbySectionError />}>
                 <Suspense fallback={<DaycareNearbySectionSkeleton />}>
