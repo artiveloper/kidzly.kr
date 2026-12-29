@@ -319,7 +319,8 @@ apps/web/domain/{name}/
 - `project-docs-kit`의 `$init-project-docs`는 프로젝트 문서 초기화 요청에 사용한다.
 - `common-kit` — 시스템 아키텍처(`system-architect`)
 - `frontend-kit` — 프론트 구조·디자인 시스템·프론트 QA(`frontend-architect`, `design-reviewer`, `qa-frontend`)
-- `nextjs-kit` — `nextjs-guide`, `react-query-guide`, `shadcn-ui` (함께 설치되는 `drizzle-guide`·`auth-guide`는 이 프로젝트에서 쓰지 않는다)
+- `nextjs-kit` — `nextjs-guide`, `react-query-guide` (함께 설치되는 `drizzle-guide`·`auth-guide`는 이 프로젝트에서 쓰지 않는다)
+- shadcn/ui 컴포넌트 작업에는 로컬 `shadcn` 스킬을 사용한다. [공식 스킬 원본](https://github.com/shadcn-ui/ui/tree/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/skills/shadcn)
 - `supabase-kit` — `supabase-guide` (`@supabase/ssr` 인증 내용은 `apps/admin`에만 해당)
 
 **우선순위:** 개발 스킬와 이 문서가 충돌하면 이 문서의 "기술 스펙"을 따른다. 코드 리뷰는 Codex의 리뷰 기능을 사용한다.
