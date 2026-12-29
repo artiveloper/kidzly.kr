@@ -378,7 +378,7 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                     value: (
                                         <div className="flex flex-wrap gap-1.5">
                                             {serviceList.map((s) => (
-                                                <Badge key={s} variant="outline">
+                                                <Badge key={s} variant="outline" size="lg">
                                                     {s}
                                                 </Badge>
                                             ))}
