@@ -1,7 +1,7 @@
 export default function DaycareNearbySectionSkeleton() {
     return (
-        <section className="px-3 py-4 border-t-8 border-gray-100 animate-pulse">
-            <div className="h-4 w-32 rounded bg-gray-200 mb-2.5" />
+        <section className="px-3 py-5 animate-pulse">
+            <div className="mb-3 h-7 w-40 rounded bg-gray-200" />
             <div className="grid grid-cols-2 gap-2">
                 {Array.from({ length: 6 }).map((_, i) => (
                     <div

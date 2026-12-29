@@ -57,17 +57,17 @@ export default function DaycareDetailView({ id, latestPosts = [], regionLink, st
             </ErrorBoundary>
 
             {/* 쿠팡 파트너스 — 어린이집 정보·후기를 끊지 않도록 그 아래에 둔다 */}
-            <div className="border-t-8 border-gray-100 px-3 py-5">
-                <CoupangBanner desktopWidth={standalone ? 632 : 336} />
+            <div className="px-3 py-5">
+                <CoupangBanner desktopWidth={standalone ? 632 : 304} />
             </div>
 
             {latestPosts.length > 0 && (
-                <section className="border-t-8 border-gray-100 px-3 py-5">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h2 className="text-sm font-semibold uppercase tracking-wide">함께 보면 좋은 글</h2>
+                <section className="px-3 py-5">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                        <h2 className="text-xl font-bold">함께 보면 좋은 글</h2>
                         <Link
                             href="/contents"
-                            className="flex items-center gap-0.5 text-xs text-gray-400 transition-colors hover:text-gray-600"
+                            className="flex shrink-0 items-center gap-0.5 text-xs text-gray-400 transition-colors hover:text-gray-600"
                         >
                             더보기
                             <ChevronRight size={12} />
@@ -92,7 +92,7 @@ export default function DaycareDetailView({ id, latestPosts = [], regionLink, st
                                         </div>
                                     )}
                                     <div className="min-w-0 flex-1">
-                                        <p className="line-clamp-2 text-sm font-medium text-gray-800 transition-colors group-hover:text-green-600">
+                                        <p className="line-clamp-2 text-base font-medium text-gray-800 transition-colors group-hover:text-green-600">
                                             {post.title}
                                         </p>
                                         <span className="mt-1 block text-xs text-gray-400">
@@ -110,7 +110,7 @@ export default function DaycareDetailView({ id, latestPosts = [], regionLink, st
                 </section>
             )}
 
-            <div className="border-t border-gray-100 px-3 py-4 space-y-3">
+            <div className="px-3 py-5 space-y-3">
                 <Link
                     href={
                         detail.sidoName
@@ -121,7 +121,7 @@ export default function DaycareDetailView({ id, latestPosts = [], regionLink, st
                 >
                     <span className="text-2xl">🏆</span>
                     <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-gray-900">
+                        <p className="text-base font-semibold text-gray-900">
                             {detail.sidoName
                                 ? `${detail.sidoName} 어린이집 랭킹`
                                 : "어린이집 랭킹"}
@@ -140,7 +140,7 @@ export default function DaycareDetailView({ id, latestPosts = [], regionLink, st
                     >
                         <span className="text-2xl" aria-hidden="true">📍</span>
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-gray-900">
+                            <p className="text-base font-semibold text-gray-900">
                                 {region.label} 어린이집 전체보기
                             </p>
                             <p className="mt-0.5 text-xs text-gray-500">

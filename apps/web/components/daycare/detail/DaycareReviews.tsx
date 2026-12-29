@@ -12,9 +12,9 @@ export default function DaycareReviews({ daycareId }: { daycareId: string }) {
     const [listAttempt, setListAttempt] = useState(0);
 
     return (
-        <section className="space-y-4 border-t-6 border-gray-100 px-3 py-5">
-            <div className="flex items-center justify-between gap-3">
-                <h2 className="text-base font-semibold">어린이집 후기</h2>
+        <section className="space-y-3 px-3 py-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-bold">어린이집 후기</h2>
                 <ReviewRegistrationDialog daycareId={daycareId} />
             </div>
             <QueryErrorResetBoundary>

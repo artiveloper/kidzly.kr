@@ -48,8 +48,8 @@ export default function DaycareDetailHeading({ detail, standalone, onClose }: Pr
                 </Button>
             )}
             <h1 className={standalone
-                ? 'min-w-0 flex-1 text-xl font-bold break-words text-gray-900 sm:text-2xl'
-                : 'min-w-0 flex-1 truncate px-2 text-center text-sm leading-snug font-semibold text-gray-900'
+                ? 'min-w-0 flex-1 text-2xl font-bold break-words text-gray-900'
+                : 'line-clamp-2 min-w-0 flex-1 break-words px-2 text-center text-base leading-snug font-semibold text-gray-900'
             }>
                 {detail.name}
             </h1>

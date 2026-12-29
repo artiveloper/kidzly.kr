@@ -16,7 +16,7 @@ export function calcYearsSince(dateStr: string | null): number | null {
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
     return (
-        <h2 className="text-sm font-semibold uppercase tracking-wide mb-3">{children}</h2>
+        <h2 className="mb-3 text-xl font-bold">{children}</h2>
     );
 }
 
@@ -25,9 +25,9 @@ function StatCard({ label, value, unit }: { label: string; value: React.ReactNod
         <div className="flex flex-col items-center justify-center rounded-lg border border-gray-100 p-3 gap-0.5">
             <span className="text-sm text-gray-600">{label}</span>
             <span className="text-base font-bold text-gray-800">
-                {value ?? <span className="text-gray-300">미제공</span>}
+                {value ?? <span className="text-gray-600">미제공</span>}
                 {value !== null && value !== undefined && unit && (
-                    <span className="text-sm font-normal text-gray-400 ml-0.5">{unit}</span>
+                    <span className="ml-0.5 font-normal text-gray-600">{unit}</span>
                 )}
             </span>
         </div>
@@ -35,7 +35,7 @@ function StatCard({ label, value, unit }: { label: string; value: React.ReactNod
 }
 
 function AgeRangeBadge({ ageRange }: { ageRange: { min: number; max: number } | null }) {
-    if (!ageRange) return <span className="text-gray-300">미제공</span>;
+    if (!ageRange) return <span className="text-gray-600">미제공</span>;
     if (ageRange.min === ageRange.max) {
         return <span>만 {ageRange.min}세</span>;
     }
@@ -47,8 +47,8 @@ function InfoGrid({ rows }: { rows: { label: string; value: React.ReactNode }[] 
         <div className="space-y-2.5">
             {rows.map(({ label, value }) => (
                 <div key={label} className="flex items-start justify-between gap-4">
-                    <span className="text-sm text-gray-600 shrink-0">{label}</span>
-                    <span className="text-sm text-gray-800 leading-relaxed text-right">{value}</span>
+                    <span className="shrink-0 text-base text-gray-600">{label}</span>
+                    <span className="min-w-0 break-words text-right text-base text-gray-800">{value}</span>
                 </div>
             ))}
         </div>
@@ -79,7 +79,7 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                     {(() => {
                         const years = calcYearsSince(daycare.certifiedDate)
                         return years !== null ? (
-                            <span className="ml-1.5 text-gray-400">({years}년차)</span>
+                            <span className="ml-1.5 text-gray-600">({years}년차)</span>
                         ) : null
                     })()}
                 </>
@@ -101,19 +101,32 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
         },
     ].filter(Boolean) as { label: string; value: React.ReactNode }[]
 
+    const staffRows = [
+        { label: "원장", value: daycare.staffDirectorCount },
+        { label: "보육교사", value: daycare.staffTeacherCount },
+        { label: "특수교사", value: daycare.staffSpecialTeacherCount },
+        { label: "치료교사", value: daycare.staffTherapistCount },
+        { label: "영양사", value: daycare.staffNutritionistCount },
+        { label: "간호사", value: daycare.staffNurseCount },
+        { label: "간호조무사", value: daycare.staffNursingAssistantCount },
+        { label: "조리원", value: daycare.staffCookCount },
+        { label: "사무직원", value: daycare.staffOfficeCount },
+    ].filter((row): row is { label: string; value: number } => row.value !== null && row.value > 0)
+    const staffTotal = staffRows.reduce((total, { value }) => total + value, 0)
+
     return (
-        <div className="divide-y-6 divide-gray-100">
+        <div>
             {/* 정정 내용은 아래 공공데이터·AI 분석보다 먼저 읽혀야 해서 맨 앞에 둔다 */}
             {daycare.operatorNote && (
-                <div className="px-3 pt-5 pb-3">
+                <div className="px-3 py-5">
                     <section
                         aria-labelledby="operator-note-title"
                         className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-3"
                     >
-                        <h2 id="operator-note-title" className="mb-1.5 text-sm font-semibold text-amber-900">
+                        <h2 id="operator-note-title" className="mb-1.5 text-xl font-bold text-amber-900">
                             어린이집에서 알려온 내용
                         </h2>
-                        <p className="text-sm leading-relaxed whitespace-pre-line text-gray-800">
+                        <p className="text-base whitespace-pre-line text-gray-800">
                             {daycare.operatorNote}
                         </p>
                     </section>
@@ -121,11 +134,9 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
             )}
 
             {daycare.aiAnalysisSummary && (
-                <div className="px-3 pt-5 pb-3">
-                    <div className="mb-2.5">
-                        <SectionTitle>✨AI 분석</SectionTitle>
-                    </div>
-                    <p className="text-sm leading-relaxed text-gray-700">
+                <div className="px-3 py-5">
+                    <SectionTitle>✨AI 분석</SectionTitle>
+                    <p className="text-base text-gray-700">
                         {daycare.aiAnalysisSummary}
                     </p>
                 </div>
@@ -170,7 +181,7 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                     </div>
                 )}
                 {daycare.childCountByAge.some((v) => v !== null) && (
-                    <Table className="table-fixed text-sm">
+                    <Table className="min-w-70 table-fixed text-base [&_td]:px-2 [&_th]:px-2">
                         <TableHeader>
                             <TableRow className="border-gray-100">
                                 <TableHead className="w-[30%]">연령</TableHead>
@@ -199,25 +210,25 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                             {classCount !== null ? (
                                                 classCount
                                             ) : (
-                                                <span className="text-gray-300">미제공</span>
+                                                <span className="text-gray-600">미제공</span>
                                             )}
                                         </TableCell>
                                         <TableCell className="text-center text-gray-800">
                                             {count !== null ? (
                                                 count
                                             ) : (
-                                                <span className="text-gray-300">미제공</span>
+                                                <span className="text-gray-600">미제공</span>
                                             )}
                                         </TableCell>
                                         <TableCell className="text-center">
                                             {waiting !== null ? (
                                                 waiting === 0 ? (
-                                                    <span className="text-emerald-500">없음</span>
+                                                    <span className="text-emerald-700">없음</span>
                                                 ) : (
-                                                    <span className="text-amber-500">{waiting}</span>
+                                                    <span className="text-amber-700">{waiting}</span>
                                                 )
                                             ) : (
-                                                <span className="text-gray-300">미제공</span>
+                                                <span className="text-gray-600">미제공</span>
                                             )}
                                         </TableCell>
                                     </TableRow>
@@ -252,18 +263,18 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                             {classCount !== null ? (
                                                 classCount
                                             ) : (
-                                                <span className="text-gray-300">미제공</span>
+                                                <span className="text-gray-600">미제공</span>
                                             )}
                                         </TableCell>
                                         <TableCell className="text-center text-gray-800">
                                             {count !== null ? (
                                                 count
                                             ) : (
-                                                <span className="text-gray-300">미제공</span>
+                                                <span className="text-gray-600">미제공</span>
                                             )}
                                         </TableCell>
                                         <TableCell className="text-center">
-                                            <span className="text-gray-300">미제공</span>
+                                            <span className="text-gray-600">미제공</span>
                                         </TableCell>
                                     </TableRow>
                                 )
@@ -284,7 +295,7 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                     value: (
                                         <>
                                             {daycare.nurseryRoomCount}
-                                            <span className="ml-0.5 text-sm text-gray-400">
+                                            <span className="ml-0.5 text-gray-600">
                                                 개
                                             </span>
                                         </>
@@ -300,7 +311,7 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                     value: (
                                         <>
                                             {daycare.nurseryRoomSize.toFixed(1)}
-                                            <span className="ml-0.5 text-sm text-gray-400">
+                                            <span className="ml-0.5 text-gray-600">
                                                 ㎡
                                             </span>
                                         </>
@@ -315,7 +326,7 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                     value: (
                                         <>
                                             {daycare.playgroundCount}
-                                            <span className="ml-0.5 text-sm text-gray-400">
+                                            <span className="ml-0.5 text-gray-600">
                                                 개
                                             </span>
                                         </>
@@ -330,7 +341,7 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                     value: (
                                         <>
                                             {daycare.cctvCount}
-                                            <span className="ml-0.5 text-sm text-gray-400">
+                                            <span className="ml-0.5 text-gray-600">
                                                 대
                                             </span>
                                         </>
@@ -350,8 +361,8 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                         <span
                                             className={
                                                 daycare.vehicleOperation === "운영"
-                                                    ? "font-medium text-emerald-600"
-                                                    : "text-gray-400"
+                                                    ? "font-medium text-emerald-700"
+                                                    : "text-gray-700"
                                             }
                                         >
                                             {daycare.vehicleOperation}
@@ -380,86 +391,29 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                 />
             </div>
 
-            {(daycare.staffDirectorCount !== null ||
-                daycare.staffTeacherCount !== null ||
-                daycare.staffTenure) && (
+            {(staffRows.length > 0 || daycare.staffTenure) && (
                 <div className="px-3 py-5">
-                    {(() => {
-                        const total = [
-                            daycare.staffDirectorCount,
-                            daycare.staffTeacherCount,
-                            daycare.staffSpecialTeacherCount,
-                            daycare.staffTherapistCount,
-                            daycare.staffNutritionistCount,
-                            daycare.staffNurseCount,
-                            daycare.staffNursingAssistantCount,
-                            daycare.staffCookCount,
-                            daycare.staffOfficeCount,
-                        ].reduce<number | null>(
-                            (acc, v) => (v !== null ? (acc ?? 0) + v : acc),
-                            null
-                        )
-                        return (
-                            <div className="mb-3 flex items-baseline gap-2">
-                                <h2 className="text-sm font-semibold tracking-wide uppercase">
-                                    교직원
-                                </h2>
-                                {total !== null && (
-                                    <span className="text-sm text-gray-400">총 {total}명</span>
-                                )}
-                            </div>
-                        )
-                    })()}
-                    {[
-                        { label: "원장", value: daycare.staffDirectorCount },
-                        { label: "보육교사", value: daycare.staffTeacherCount },
-                        { label: "특수교사", value: daycare.staffSpecialTeacherCount },
-                        { label: "치료교사", value: daycare.staffTherapistCount },
-                        { label: "영양사", value: daycare.staffNutritionistCount },
-                        { label: "간호사", value: daycare.staffNurseCount },
-                        {
-                            label: "간호조무사",
-                            value: daycare.staffNursingAssistantCount,
-                        },
-                        { label: "조리원", value: daycare.staffCookCount },
-                        { label: "사무직원", value: daycare.staffOfficeCount },
-                    ].some(({ value }) => value !== null) && (
-                        <div className="mb-5 grid grid-cols-3 gap-x-4 gap-y-2">
-                            {[
-                                { label: "원장", value: daycare.staffDirectorCount },
-                                { label: "보육교사", value: daycare.staffTeacherCount },
-                                {
-                                    label: "특수교사",
-                                    value: daycare.staffSpecialTeacherCount,
-                                },
-                                { label: "치료교사", value: daycare.staffTherapistCount },
-                                { label: "영양사", value: daycare.staffNutritionistCount },
-                                { label: "간호사", value: daycare.staffNurseCount },
-                                {
-                                    label: "간호조무사",
-                                    value: daycare.staffNursingAssistantCount,
-                                },
-                                { label: "조리원", value: daycare.staffCookCount },
-                                { label: "사무직원", value: daycare.staffOfficeCount },
-                            ]
-                                .filter(({ value }) => value !== null)
-                                .map(({ label, value }) => (
-                                    <div
-                                        key={label}
-                                        className="flex items-baseline justify-between"
-                                    >
-                                        <span className="text-sm text-gray-600">{label}</span>
-                                        <span className="text-sm text-gray-800">
-                                            {value}
-                                            <span className="ml-0.5 text-sm text-gray-400">명</span>
-                                        </span>
-                                    </div>
-                                ))}
+                    <div className="mb-3 flex items-baseline gap-2">
+                        <h2 className="text-xl font-bold">교직원</h2>
+                        {staffTotal > 0 && (
+                            <span className="text-base text-gray-600">총 {staffTotal}명</span>
+                        )}
+                    </div>
+                    {staffRows.length > 0 && (
+                        <div className="mb-5 grid grid-cols-2 gap-x-4 gap-y-2">
+                            {staffRows.map(({ label, value }) => (
+                                <div key={label} className="flex items-baseline justify-between gap-2">
+                                    <span className="text-base text-gray-600">{label}</span>
+                                    <span className="whitespace-nowrap text-base text-gray-800">
+                                        {value}<span className="ml-0.5 text-gray-600">명</span>
+                                    </span>
+                                </div>
+                            ))}
                         </div>
                     )}
                     {daycare.staffTenure && (
                         <div>
-                            <h3 className="mb-3 text-sm text-gray-600">보육교사 근속년수</h3>
+                            <h3 className="mb-3 text-base text-gray-600">보육교사 근속년수</h3>
                             <div className="flex h-5 overflow-hidden rounded-full bg-gray-100">
                                 {[
                                     { label: '1년 미만', value: daycare.staffTenure.under1y, color: 'bg-emerald-200' },
@@ -484,24 +438,15 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                                     { label: '2~4년', value: daycare.staffTenure.y2to4, color: 'bg-emerald-400' },
                                     { label: '4~6년', value: daycare.staffTenure.y4to6, color: 'bg-emerald-500' },
                                     { label: '6년 이상', value: daycare.staffTenure.over6y, color: 'bg-emerald-600' },
-                                ].map(({ label, value, color }) => {
-                                    const count =
-                                        value !== null && daycare.staffTeacherCount !== null
-                                            ? Math.round((value / 100) * daycare.staffTeacherCount)
-                                            : null;
-                                    return (
-                                        <div key={label} className="flex items-center gap-1.5">
-                                            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${color}`} />
-                                            <span className="text-xs text-gray-600">{label}</span>
-                                            <span className="text-xs font-medium text-gray-800">
-                                                {value !== null ? `${value}%` : '-'}
-                                            </span>
-                                            {count !== null && (
-                                                <span className="text-xs text-gray-400">({count}명)</span>
-                                            )}
-                                        </div>
-                                    );
-                                })}
+                                ].map(({ label, value, color }) => (
+                                    <div key={label} className="flex items-center gap-1.5">
+                                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${color}`} />
+                                        <span className="text-base text-gray-600">{label}</span>
+                                        <span className="text-base font-medium text-gray-800">
+                                            {value !== null ? `${value}%` : '-'}
+                                        </span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     )}

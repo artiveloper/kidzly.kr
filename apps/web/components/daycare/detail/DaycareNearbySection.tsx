@@ -16,8 +16,8 @@ export default function DaycareNearbySection({ sigunguCode, excludeId, latitude,
     const { data: items } = useDaycareNearby({ sigunguCode, excludeId, latitude, longitude, limit: 10 });
 
     return (
-        <section className="px-3 py-4 border-t-8 border-gray-100">
-            <h2 className="text-sm font-semibold uppercase tracking-wide mb-2.5">
+        <section className="px-3 py-5">
+            <h2 className="mb-3 text-xl font-bold">
                 주변 다른 어린이집
             </h2>
 
@@ -43,7 +43,7 @@ export default function DaycareNearbySection({ sigunguCode, excludeId, latitude,
                                     </span>
                                 )}
                             </div>
-                            <span className="text-xs font-semibold text-gray-900 truncate">
+                            <span className="line-clamp-2 break-words text-sm font-semibold text-gray-900">
                                 {item.name}
                             </span>
                         </Link>

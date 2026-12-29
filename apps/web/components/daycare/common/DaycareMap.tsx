@@ -332,7 +332,7 @@ export default function DaycareMap({ promoPosts = [], latestPosts = [] }: Daycar
                         <PlaygroundListPanel {...playgroundPanelProps} />
                     ) : (
                         mapSelectionId ? (
-                            <div className="flex-1 overflow-y-auto">
+                            <div className="flex-1 overflow-y-auto [scrollbar-gutter:stable]">
                                 <ErrorBoundary key={mapSelectionId} fallback={
                                     <button type="button" className="m-3 min-h-11 text-sm underline" onClick={closeMapSelection}>
                                         시설 정보를 불러올 수 없습니다. 목록으로 돌아가기

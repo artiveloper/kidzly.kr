@@ -7,7 +7,7 @@ export default function PublishedReviews({ daycareId }: { daycareId: string }) {
     const { data } = usePublishedReviews(daycareId);
 
     if (!data.length) {
-        return <p className="text-sm text-gray-600">등록된 후기가 없어요.</p>;
+        return <p className="text-base text-gray-600">등록된 후기가 없어요.</p>;
     }
 
     return (
@@ -15,7 +15,7 @@ export default function PublishedReviews({ daycareId }: { daycareId: string }) {
             {data.map((review) => (
                 <li key={review.id} className="space-y-1 py-3">
                     <time dateTime={review.review_day} className="text-xs text-gray-600">{formatDate(review.review_day)}</time>
-                    <p className="whitespace-pre-wrap text-sm text-gray-800 [overflow-wrap:anywhere]">{review.body}</p>
+                    <p className="whitespace-pre-wrap text-base text-gray-800 [overflow-wrap:anywhere]">{review.body}</p>
                 </li>
             ))}
         </ul>

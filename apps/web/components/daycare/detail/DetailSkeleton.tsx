@@ -1,5 +1,5 @@
 function SkeletonSectionTitle() {
-    return <div className="h-3.5 w-16 rounded bg-gray-200 mb-3" />;
+    return <div className="mb-3 h-7 w-20 rounded bg-gray-200" />;
 }
 
 function SkeletonInfoGrid({ rows }: { rows: [string, string][] }) {
@@ -7,8 +7,8 @@ function SkeletonInfoGrid({ rows }: { rows: [string, string][] }) {
         <div className="space-y-2.5">
             {rows.map(([lw, vw], i) => (
                 <div key={i} className="flex items-center justify-between gap-4">
-                    <div className={`h-3.5 ${lw} rounded bg-gray-200`} />
-                    <div className={`h-3.5 ${vw} rounded bg-gray-200`} />
+                    <div className={`h-6 ${lw} rounded bg-gray-200`} />
+                    <div className={`h-6 ${vw} rounded bg-gray-200`} />
                 </div>
             ))}
         </div>
@@ -17,14 +17,14 @@ function SkeletonInfoGrid({ rows }: { rows: [string, string][] }) {
 
 export default function DetailSkeleton() {
     return (
-        <div className="divide-y-6 divide-gray-100 animate-pulse">
+        <div className="animate-pulse">
             {/* AI 분석 */}
             <div className="px-3 py-5">
-                <div className="h-4 w-16 rounded bg-gray-200 mb-3" />
+                <SkeletonSectionTitle />
                 <div className="space-y-2">
-                    <div className="h-3.5 w-full rounded bg-gray-100" />
-                    <div className="h-3.5 w-full rounded bg-gray-100" />
-                    <div className="h-3.5 w-4/5 rounded bg-gray-100" />
+                    <div className="h-6 w-full rounded bg-gray-100" />
+                    <div className="h-6 w-full rounded bg-gray-100" />
+                    <div className="h-6 w-4/5 rounded bg-gray-100" />
                 </div>
             </div>
 
@@ -74,7 +74,7 @@ export default function DetailSkeleton() {
             {/* 교직원 */}
             <div className="px-3 py-5">
                 <SkeletonSectionTitle />
-                <div className="grid grid-cols-3 gap-x-4 gap-y-2 mb-5">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-5">
                     {[...Array(6)].map((_, i) => (
                         <div key={i} className="flex justify-between items-baseline">
                             <div className="h-3 w-10 rounded bg-gray-200" />
