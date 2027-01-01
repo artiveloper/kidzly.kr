@@ -2,6 +2,7 @@
 
 import { Badge } from '@workspace/ui/components/badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@workspace/ui/components/table';
+import { ExternalLink } from 'lucide-react';
 import type { DaycareDetail } from '@/domain/daycare';
 import DaycareLocation from './DaycareLocation';
 import { formatDate } from '@/lib/format';
@@ -56,6 +57,18 @@ function InfoGrid({ rows }: { rows: { label: string; value: React.ReactNode }[] 
 }
 
 export default function DaycareDetailContent({ daycare, standalone }: { daycare: DaycareDetail; standalone: boolean }) {
+    const disclosureBase = 'https://info.childcare.go.kr/info_html5/pnis/search/preview';
+    const daycareCode = encodeURIComponent(daycare.id);
+    const disclosureLinks = [
+        {
+            label: '교육·보육과정',
+            href: `${disclosureBase}/ChildCareCurriculumSlPu.jsp?flag=BB&STCODE_POP=${daycareCode}&CRNAMETITLE=&loginFlag=`,
+        },
+        {
+            label: '예·결산 등 회계',
+            href: `${disclosureBase}/BudgetBalanceSlPu.jsp?flag=YK&&act=TOT&STCODE_POP=${daycareCode}&loginFlag=`,
+        },
+    ];
     const occupancyRate =
         daycare.capacity && daycare.currentChildCount
             ? Math.round((daycare.currentChildCount / daycare.capacity) * 100)
@@ -452,6 +465,26 @@ export default function DaycareDetailContent({ daycare, standalone }: { daycare:
                     )}
                 </div>
             )}
+
+            <section className="px-3 py-5">
+                <SectionTitle>공시 정보</SectionTitle>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                    {disclosureLinks.map(({ label, href }) => (
+                        <li key={label}>
+                            <a
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex min-h-11 items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 text-base text-gray-800 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+                            >
+                                {label}
+                                <span className="sr-only"> (어린이집정보공개포털, 새 탭)</span>
+                                <ExternalLink aria-hidden="true" size={16} className="shrink-0" />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </section>
         </div>
     )
 }
